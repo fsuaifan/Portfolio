@@ -263,15 +263,36 @@ footer{flex-shrink:0}
     <p><strong id="gap-match-text">You are 50% a match for this role</strong></p>
     <div class="bar" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><span id="gap-match-bar" style="width:50%"></span></div>
   </div>
-  <div class="cols">
-    <div class="panel">
-      <h3>What you have</h3>
-      <ul class="list have" id="gap-have-list"></ul>
+
+  <div class="panel accent-navy">
+    <div class="between" style="margin-bottom:8px">
+      <div>
+        <h3 style="margin:0">Phase 1: Foundations You Already Have</h3>
+        <p class="muted" style="margin:2px 0 0">Baseline, CV-matched, and mentor-verified skills for this role.</p>
+      </div>
     </div>
-    <div class="panel">
-      <h3>What you are missing</h3>
-      <ul class="list miss" id="gap-miss-list"></ul>
+    <ul class="list have" id="gap-have-list"></ul>
+  </div>
+
+  <div class="panel accent-red">
+    <div class="between" style="margin-bottom:8px">
+      <div>
+        <h3 style="margin:0">Phase 2: Step-by-Step Skill Gap Roadmap</h3>
+        <p class="muted" style="margin:2px 0 0">Complete each milestone in order with a mentor, recommended course, and practical mini-task.</p>
+      </div>
     </div>
+    <div id="gap-roadmap-steps"></div>
+  </div>
+
+  <div class="panel white">
+    <div class="between" style="margin-bottom:8px">
+      <div>
+        <h3 style="margin:0">Phase 3: Target Jordan &amp; GCC Roles</h3>
+        <p class="muted" style="margin:2px 0 0">Verify your milestones to unlock verified applications for these matching roles.</p>
+      </div>
+      <a class="btn small secondary" href="#reward" id="gap-reward-btn">View Verified Profile</a>
+    </div>
+    <ul class="list" id="gap-target-roles"></ul>
   </div>
 </section>
 
@@ -1376,33 +1397,71 @@ footer{flex-shrink:0}
     var cvSet = {};
     (st.cvMatchedSkills || []).forEach(function(s){ cvSet[s] = true; });
 
-    document.getElementById("gap-have-list").innerHTML = r.have.map(function(sk){
-      var badge = verSet[sk]
-        ? '<span class="tag ok">Mentor Verified</span>'
-        : (cvSet[sk] ? '<span class="tag">CV Matched</span>' : '<span class="tag">Baseline</span>');
-      return '<li><span><span class="m">[✓]</span> '+esc(sk)+'</span>'+badge+'</li>';
-    }).join("");
+    document.getElementById("gap-have-list").innerHTML = r.have.length
+      ? r.have.map(function(sk){
+          var badge = verSet[sk]
+            ? '<span class="tag ok">Mentor Verified</span>'
+            : (cvSet[sk] ? '<span class="tag">CV Matched</span>' : '<span class="tag">Baseline</span>');
+          return '<li><span><span class="m">[✓]</span> '+esc(sk)+'</span>'+badge+'</li>';
+        }).join("")
+      : '<li><span class="muted">No matching baseline or CV skills selected yet.</span></li>';
 
-    var missEl = document.getElementById("gap-miss-list");
+    var stepsEl = document.getElementById("gap-roadmap-steps");
     if(r.missing.length === 0){
-      missEl.innerHTML = '<li><span><span class="m" style="color:var(--ok)">[★]</span> All target skills covered!</span><a class="btn small secondary" href="#reward">View Verified Profile</a></li>';
+      stepsEl.innerHTML = '<div class="student-card" style="border-left-color:var(--ok)">'
+        + '<div class="between"><div><strong style="color:var(--ok)">[★] All Target Skills Covered!</strong>'
+        + '<p class="muted" style="margin:4px 0 0">Proceed to your verified profile or verify remaining baseline skills with a mentor.</p></div>'
+        + '<a class="btn small secondary" href="#reward">View Verified Profile</a></div></div>';
     } else {
-      missEl.innerHTML = r.missing.map(function(sk){
-        return '<li><span><span class="m">[!]</span> '+esc(sk)+'</span>'
-          + '<button type="button" class="btn small fill-gap-btn" data-skill="'+esc(sk)+'">Fill the Gaps</button></li>';
+      stepsEl.innerHTML = r.missing.map(function(sk, idx){
+        var mentor = pickMentorForSkill(sk);
+        var matchTask = DB.miniTasks.find(function(t){ return t.skill.toLowerCase() === sk.toLowerCase(); });
+        var matchCourse = (matchTask && matchTask.requiresCourseId
+          ? DB.courses.find(function(c){ return c.id === matchTask.requiresCourseId; })
+          : DB.courses.find(function(c){ return c.skill.toLowerCase() === sk.toLowerCase(); })) || null;
+        var pending = (st.submissions || []).some(function(sub){
+          return sub.status !== "Verified" && sub.skill.toLowerCase() === sk.toLowerCase();
+        });
+        var brief = (matchTask && matchTask.brief) || SKILL_TASKS[sk] || ("Complete a practical deliverable demonstrating " + sk + ".");
+
+        return '<div class="student-card" style="border-left-color:'+(pending?'var(--royal)':'var(--red)')+'">'
+          + '<div class="between">'
+          + '  <div><span class="tag">Step '+(idx+1)+'</span> <strong style="color:var(--navy);font-size:1.02rem">'+esc(sk)+'</strong> '
+          + (pending ? '<span class="tag red">⏳ Pending Mentor Review</span>' : '<span class="tag red">Missing Skill</span>')
+          + '  <div class="muted" style="margin-top:4px">Mentor: <strong>'+esc(mentor.name)+'</strong> ('+esc(mentor.location)+')'
+          + (matchCourse ? ' · Recommended Course: <strong>'+esc(matchCourse.title)+'</strong> ('+esc(matchCourse.platform)+')' : '')+'</div></div>'
+          + '  <div class="row">'
+          + '    <button type="button" class="btn small secondary gap-mentor-btn" data-mid="'+esc(mentor.id)+'">Mentor &amp; Course</button>'
+          + '    <button type="button" class="btn small fill-gap-btn" data-skill="'+esc(sk)+'" data-mid="'+esc(mentor.id)+'" data-tid="'+esc(matchTask ? matchTask.id : "")+'">'+(pending?'Resubmit Task':'Start Mini-Task')+'</button>'
+          + '  </div>'
+          + '</div>'
+          + '<p style="margin:8px 0 0;font-size:.9rem">'+esc(brief)+'</p>'
+          + '</div>';
       }).join("");
-      missEl.querySelectorAll(".fill-gap-btn").forEach(function(btn){
+
+      stepsEl.querySelectorAll(".gap-mentor-btn").forEach(function(btn){
         btn.addEventListener("click", function(){
-          var sk = btn.getAttribute("data-skill");
-          DB.selectedSkill = sk;
-          DB.selectedMentorId = pickMentorForSkill(sk).id;
-          var matchTask = DB.miniTasks.find(function(t){ return t.skill.toLowerCase() === sk.toLowerCase(); });
-          DB.selectedTaskId = matchTask ? matchTask.id : null;
+          DB.selectedMentorId = btn.getAttribute("data-mid");
+          saveDB(DB);
+          location.hash = "#mentorship";
+        });
+      });
+
+      stepsEl.querySelectorAll(".fill-gap-btn").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          DB.selectedSkill = btn.getAttribute("data-skill");
+          DB.selectedMentorId = btn.getAttribute("data-mid") || pickMentorForSkill(DB.selectedSkill).id;
+          DB.selectedTaskId = btn.getAttribute("data-tid") || null;
           saveDB(DB);
           location.hash = "#task";
         });
       });
     }
+
+    document.getElementById("gap-target-roles").innerHTML = r.jobs.map(function(j){
+      return '<li><span><strong>'+esc(j)+'</strong></span><span class="tag">'+r.verified.length+'/'+r.required.length+' Verified</span></li>';
+    }).join("");
+    document.getElementById("gap-reward-btn").hidden = (DB.session.role !== "student");
   }
 
   function isCourseOpened(student, courseId){

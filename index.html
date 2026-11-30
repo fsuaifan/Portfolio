@@ -231,12 +231,8 @@ footer{flex-shrink:0}
 <section class="screen" id="screen-input">
   <h2 data-i18n="input.title">Quick onboarding</h2>
   <p class="muted" data-i18n="input.subtitle">Select your major and target role to calculate your Jordan/GCC readiness roadmap.</p>
-  <div id="input-guard" class="panel accent-red" hidden>
-    <h3 data-i18n="input.guard.t">Sign in as a Student to generate your roadmap</h3>
-    <p data-i18n="input.guard.d">Log in or create a Student account to save your major, CV skills, and personalized career roadmap.</p>
-    <a class="btn" href="#login" data-i18n="st.guard.cta">Go to Login / Sign Up</a>
-  </div>
   <div class="panel accent-navy" id="input-form-panel">
+    <p class="hint" id="input-guest-hint" style="margin-top:0" data-i18n="input.guestHint" hidden>Complete your onboarding details below — you will be asked to log in or sign up when generating your roadmap.</p>
     <label for="major" data-i18n="input.major">What is your Major?</label>
     <select id="major"></select>
 
@@ -255,7 +251,7 @@ footer{flex-shrink:0}
 
     <p style="margin-top:20px" class="row">
       <button type="button" class="btn" id="generate-roadmap-btn" data-i18n="input.generate">Generate My Roadmap</button>
-      <a class="btn ghost" href="#gap" data-i18n="input.view">View Current Roadmap</a>
+      <a class="btn ghost" href="#gap" id="input-view-gap-btn" data-i18n="input.view">View Current Roadmap</a>
     </p>
   </div>
 </section>
@@ -371,6 +367,10 @@ footer{flex-shrink:0}
         <p class="muted" style="margin:0" data-i18n="auth.subtitle">Choose Student or Mentor to sign in or create an account.</p>
       </div>
       <button type="button" class="btn ghost small" id="reset-demo-btn" data-i18n="auth.reset">Reset Demo Data</button>
+    </div>
+
+    <div class="panel" id="login-pending-notice" style="background:#EBF0FA;border:1px solid var(--border);padding:12px 16px" hidden>
+      <strong style="color:var(--navy)" data-i18n="auth.pendingRoadmap">Almost there! Log in or create a Student account to generate and view your career roadmap.</strong>
     </div>
 
     <div class="panel accent-navy">
@@ -1155,9 +1155,9 @@ footer{flex-shrink:0}
       "input.skills": "Detected & Current Skills (confirm before generating roadmap)",
       "input.generate": "Generate My Roadmap",
       "input.view": "View Current Roadmap",
-      "input.guard.t": "Sign in as a Student to generate your roadmap",
-      "input.guard.d": "Log in or create a Student account to save your major, CV skills, and personalized career roadmap.",
-      "input.loginRequired": "Please log in or sign up as a Student before generating a roadmap.",
+      "input.guestHint": "Complete your onboarding details below — you will be asked to log in or sign up when generating your roadmap.",
+      "input.loginRequired": "Please log in or sign up as a Student to generate and view your roadmap.",
+      "auth.pendingRoadmap": "Almost there! Log in or create a Student account to generate and view your career roadmap.",
       "gap.change": "Change Major / Role",
       "gap.p1.t": "Phase 1: Foundations You Already Have",
       "gap.p1.d": "Baseline, CV-matched, and mentor-verified skills for this role.",
@@ -1321,9 +1321,9 @@ footer{flex-shrink:0}
       "input.skills": "المهارات المكتشفة والحالية (أكّدها قبل إنشاء الخارطة)",
       "input.generate": "إنشاء خارطة الطريق",
       "input.view": "عرض الخارطة الحالية",
-      "input.guard.t": "سجّل الدخول كطالب لإنشاء خارطة الطريق",
-      "input.guard.d": "سجّل الدخول أو أنشئ حساب طالب لحفظ تخصصك ومهارات سيرتك الذاتية وخارطة طريقك.",
-      "input.loginRequired": "يرجى تسجيل الدخول أو إنشاء حساب طالب قبل إنشاء خارطة الطريق.",
+      "input.guestHint": "أكمل بياناتك أدناه — سيُطلب منك تسجيل الدخول أو إنشاء حساب عند الضغط على إنشاء خارطة الطريق.",
+      "input.loginRequired": "يرجى تسجيل الدخول أو إنشاء حساب طالب لإنشاء وعرض خارطة الطريق.",
+      "auth.pendingRoadmap": "أوشكت على الانتهاء! سجّل الدخول أو أنشئ حساب طالب لإنشاء وعرض خارطة طريقك.",
       "gap.change": "تغيير التخصص / الوظيفة",
       "gap.p1.t": "المرحلة 1: المهارات الأساسية المتوفرة لديك",
       "gap.p1.d": "المهارات الأساسية والمطابقة من السيرة والموثقة من المرشدين.",
@@ -1982,9 +1982,8 @@ footer{flex-shrink:0}
 
   function renderInput(){
     var isStudent = DB.session.role === "student";
-    document.getElementById("input-guard").hidden = isStudent;
-    document.getElementById("input-form-panel").hidden = !isStudent;
-    if(!isStudent) return;
+    document.getElementById("input-guest-hint").hidden = isStudent;
+    document.getElementById("input-view-gap-btn").hidden = !isStudent;
 
     var st = getActiveStudent();
     populateMajorJobSelects("major", "job", st.major, st.targetJob, function(){
@@ -2460,7 +2459,11 @@ footer{flex-shrink:0}
     passEl.value = "";
     passEl.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
     setAuthError("");
-    populateMajorJobSelects("signup-major", "signup-job", "Mechanical Engineering", "Mechanical Maintenance Engineer");
+    var pendingNotice = document.getElementById("login-pending-notice");
+    if(pendingNotice) pendingNotice.hidden = !DB.pendingRoadmapAfterLogin;
+    var defaultMajor = (DB.pendingRoadmapAfterLogin && DB.guestDraft && DB.guestDraft.major) || "Mechanical Engineering";
+    var defaultJob = (DB.pendingRoadmapAfterLogin && DB.guestDraft && DB.guestDraft.targetJob) || "Mechanical Maintenance Engineer";
+    populateMajorJobSelects("signup-major", "signup-job", defaultMajor, defaultJob);
   }
 
   function setStudentTab(tab){
@@ -2908,13 +2911,7 @@ footer{flex-shrink:0}
     }
   });
 
-  document.getElementById("generate-roadmap-btn").addEventListener("click", function(){
-    if(DB.session.role !== "student"){
-      toast(t("input.loginRequired"));
-      location.hash = "#login";
-      return;
-    }
-    var st = getActiveStudent();
+  function applyOnboardingToStudent(st){
     var major = document.getElementById("major").value;
     var job = document.getElementById("job").value;
     var fileInput = document.getElementById("cv");
@@ -2940,8 +2937,22 @@ footer{flex-shrink:0}
     st.haveSkills = merged;
     st.tracker = st.tracker || [];
     st.tracker.unshift("Roadmap: " + job);
+    return matchedFromCv;
+  }
+
+  document.getElementById("generate-roadmap-btn").addEventListener("click", function(){
+    var st = getActiveStudent();
+    var matchedFromCv = applyOnboardingToStudent(st);
+    if(DB.session.role !== "student"){
+      DB.pendingRoadmapAfterLogin = true;
+      authRole = "student";
+      saveDB(DB);
+      toast(t("input.loginRequired"));
+      location.hash = "#login";
+      return;
+    }
     saveDB(DB);
-    toast("Roadmap generated for " + job + (matchedFromCv.length ? (" (" + matchedFromCv.length + " CV skills matched)") : "!"));
+    toast("Roadmap generated for " + st.targetJob + (matchedFromCv.length ? (" (" + matchedFromCv.length + " CV skills matched)") : "!"));
     location.hash = "#gap";
   });
 
@@ -3020,9 +3031,27 @@ footer{flex-shrink:0}
 
   function completeAuthSession(form, role, user, actionLabel, toastMsg){
     var nowTime = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    var hadPendingRoadmap = !!DB.pendingRoadmapAfterLogin;
+    DB.pendingRoadmapAfterLogin = false;
+
+    if(role === "student" && hadPendingRoadmap && DB.guestDraft){
+      var draft = DB.guestDraft;
+      user.major = draft.major || user.major;
+      user.targetJob = draft.targetJob || user.targetJob;
+      if(draft.cvName) user.cvName = draft.cvName;
+      if(draft.cvText) user.cvText = draft.cvText;
+      user.cvMatchedSkills = (draft.cvMatchedSkills || []).slice();
+      var combined = (draft.haveSkills || []).slice();
+      (user.verifiedSkills || []).forEach(function(vs){ if(combined.indexOf(vs) < 0) combined.push(vs); });
+      if(combined.length) user.haveSkills = combined;
+      user.tracker = user.tracker || [];
+      user.tracker.unshift("Roadmap: " + user.targetJob);
+      toastMsg = "Welcome, " + user.name + "! Roadmap ready for " + trTerm(user.targetJob) + ".";
+    }
+
     var targetHash = role === "mentor"
       ? "#mentor"
-      : (actionLabel === "Sign Up" ? "#input" : "#student");
+      : (hadPendingRoadmap ? "#gap" : (actionLabel === "Sign Up" ? "#input" : "#student"));
     DB.session = { role: role, userId: user.id };
     DB.loginLog.unshift({ action: actionLabel, role: role, name: user.name, email: user.email, time: nowTime });
     saveDB(DB);
@@ -3311,6 +3340,7 @@ footer{flex-shrink:0}
   document.querySelectorAll(".logout-btn").forEach(function(btn){
     btn.addEventListener("click", function(){
       DB.session = { role: "guest", userId: null };
+      DB.pendingRoadmapAfterLogin = false;
       saveDB(DB);
       renderHeader();
       toast("Logged out.");

@@ -231,7 +231,12 @@ footer{flex-shrink:0}
 <section class="screen" id="screen-input">
   <h2 data-i18n="input.title">Quick onboarding</h2>
   <p class="muted" data-i18n="input.subtitle">Select your major and target role to calculate your Jordan/GCC readiness roadmap.</p>
-  <div class="panel accent-navy">
+  <div id="input-guard" class="panel accent-red" hidden>
+    <h3 data-i18n="input.guard.t">Sign in as a Student to generate your roadmap</h3>
+    <p data-i18n="input.guard.d">Log in or create a Student account to save your major, CV skills, and personalized career roadmap.</p>
+    <a class="btn" href="#login" data-i18n="st.guard.cta">Go to Login / Sign Up</a>
+  </div>
+  <div class="panel accent-navy" id="input-form-panel">
     <label for="major" data-i18n="input.major">What is your Major?</label>
     <select id="major"></select>
 
@@ -1150,6 +1155,9 @@ footer{flex-shrink:0}
       "input.skills": "Detected & Current Skills (confirm before generating roadmap)",
       "input.generate": "Generate My Roadmap",
       "input.view": "View Current Roadmap",
+      "input.guard.t": "Sign in as a Student to generate your roadmap",
+      "input.guard.d": "Log in or create a Student account to save your major, CV skills, and personalized career roadmap.",
+      "input.loginRequired": "Please log in or sign up as a Student before generating a roadmap.",
       "gap.change": "Change Major / Role",
       "gap.p1.t": "Phase 1: Foundations You Already Have",
       "gap.p1.d": "Baseline, CV-matched, and mentor-verified skills for this role.",
@@ -1313,6 +1321,9 @@ footer{flex-shrink:0}
       "input.skills": "المهارات المكتشفة والحالية (أكّدها قبل إنشاء الخارطة)",
       "input.generate": "إنشاء خارطة الطريق",
       "input.view": "عرض الخارطة الحالية",
+      "input.guard.t": "سجّل الدخول كطالب لإنشاء خارطة الطريق",
+      "input.guard.d": "سجّل الدخول أو أنشئ حساب طالب لحفظ تخصصك ومهارات سيرتك الذاتية وخارطة طريقك.",
+      "input.loginRequired": "يرجى تسجيل الدخول أو إنشاء حساب طالب قبل إنشاء خارطة الطريق.",
       "gap.change": "تغيير التخصص / الوظيفة",
       "gap.p1.t": "المرحلة 1: المهارات الأساسية المتوفرة لديك",
       "gap.p1.d": "المهارات الأساسية والمطابقة من السيرة والموثقة من المرشدين.",
@@ -1970,6 +1981,11 @@ footer{flex-shrink:0}
   }
 
   function renderInput(){
+    var isStudent = DB.session.role === "student";
+    document.getElementById("input-guard").hidden = isStudent;
+    document.getElementById("input-form-panel").hidden = !isStudent;
+    if(!isStudent) return;
+
     var st = getActiveStudent();
     populateMajorJobSelects("major", "job", st.major, st.targetJob, function(){
       renderInputSkillCheckboxes(getActiveStudent());
@@ -2787,10 +2803,10 @@ footer{flex-shrink:0}
       h = "mentor";
       if(history && history.replaceState) history.replaceState(null, "", "#mentor");
       toast("Student screens are unavailable in a Mentor account.");
-    } else if(role === "guest" && (h === "task" || h === "reward")){
+    } else if(role === "guest" && (h === "gap" || h === "task" || h === "reward")){
       h = "login";
       if(history && history.replaceState) history.replaceState(null, "", "#login");
-      toast("Please log in or sign up as a Student to access Action & Rewards.");
+      toast(t("input.loginRequired"));
     }
 
     ids.forEach(function(id){
@@ -2893,6 +2909,11 @@ footer{flex-shrink:0}
   });
 
   document.getElementById("generate-roadmap-btn").addEventListener("click", function(){
+    if(DB.session.role !== "student"){
+      toast(t("input.loginRequired"));
+      location.hash = "#login";
+      return;
+    }
     var st = getActiveStudent();
     var major = document.getElementById("major").value;
     var job = document.getElementById("job").value;

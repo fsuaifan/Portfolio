@@ -398,6 +398,8 @@ footer{flex-shrink:0}
         <input type="text" id="signup-title" placeholder="e.g. Senior Civil Engineer, Dar Al-Handasah">
         <label for="signup-location">Location</label>
         <input type="text" id="signup-location" placeholder="e.g. Amman, Jordan / Dubai, UAE">
+        <label for="signup-price">15-Min Review Price</label>
+        <input type="text" id="signup-price" placeholder="e.g. 15 JOD">
         <label for="signup-skills">Target Skills (comma-separated)</label>
         <input type="text" id="signup-skills" placeholder="e.g. Structural Analysis, Revit, Project Management">
         <label for="signup-bio">Short Mentor Description</label>
@@ -585,18 +587,57 @@ footer{flex-shrink:0}
           </div>
         </div>
         <div class="row">
-          <button type="button" class="btn ghost small" id="mt-edit-bio-btn">Edit Description</button>
+          <button type="button" class="btn ghost small" id="mt-edit-profile-btn">Edit Profile</button>
           <button type="button" class="btn ghost small logout-btn">Log Out</button>
         </div>
       </div>
       <p id="mt-bio" style="margin:12px 0 0"></p>
-      <div id="mt-edit-bio-box" hidden style="margin-top:12px">
-        <textarea id="mt-bio-input"></textarea>
-        <p class="row" style="margin-top:8px">
-          <button type="button" class="btn small" id="mt-save-bio-btn">Save Description</button>
-          <button type="button" class="btn ghost small" id="mt-cancel-bio-btn">Cancel</button>
+      <form id="mt-edit-profile-box" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+        <div class="cols">
+          <div>
+            <label for="mt-name-input">Full Name</label>
+            <input type="text" id="mt-name-input" required>
+          </div>
+          <div>
+            <label for="mt-price-input">15-Min Review Price</label>
+            <input type="text" id="mt-price-input" required placeholder="e.g. 15 JOD">
+          </div>
+        </div>
+        <div class="cols">
+          <div>
+            <label for="mt-title-input">Job Title &amp; Company</label>
+            <input type="text" id="mt-title-input" required>
+          </div>
+          <div>
+            <label for="mt-location-input">Location</label>
+            <input type="text" id="mt-location-input" required>
+          </div>
+        </div>
+        <label for="mt-skills-input">Target Skills (comma-separated)</label>
+        <input type="text" id="mt-skills-input" required>
+        <div class="cols">
+          <div>
+            <label for="mt-avatar-preset">Avatar Style Preset</label>
+            <select id="mt-avatar-preset">
+              <option value="">Keep current avatar</option>
+              <option value="navy-beard">Navy Suit &amp; Glasses</option>
+              <option value="royal-hijab">Royal Hijab Portrait</option>
+              <option value="royal-beard">Royal Suit Portrait</option>
+              <option value="navy-glasses">Navy Classic &amp; Glasses</option>
+            </select>
+          </div>
+          <div>
+            <label for="mt-avatar-file">Or Upload Portrait Image</label>
+            <input type="file" id="mt-avatar-file" accept="image/*">
+          </div>
+        </div>
+        <label for="mt-bio-input">Mentor Description</label>
+        <textarea id="mt-bio-input" required></textarea>
+        <p class="row" style="margin-top:10px">
+          <button type="submit" class="btn small" id="mt-save-profile-btn">Save Profile</button>
+          <button type="button" class="btn ghost small" id="mt-cancel-profile-btn">Cancel</button>
         </p>
-      </div>
+      </form>
     </div>
 
     <div class="stat-grid">
@@ -2131,7 +2172,7 @@ footer{flex-shrink:0}
 
     document.getElementById("mt-avatar").src = mt.avatar;
     document.getElementById("mt-name").textContent = mt.name;
-    document.getElementById("mt-title-loc").textContent = mt.title + " · " + mt.location + " · " + mt.email;
+    document.getElementById("mt-title-loc").textContent = mt.title + " · " + mt.location + " · Review: " + (mt.price || "15 JOD") + " · " + mt.email;
     document.getElementById("mt-bio").textContent = mt.description;
     document.getElementById("mt-skills-tags").innerHTML = mt.skills.map(function(sk){
       return '<span class="tag">'+esc(sk)+'</span>';
@@ -2641,10 +2682,11 @@ footer{flex-shrink:0}
 
     var mTitle = document.getElementById("signup-title").value.trim();
     var mLoc = document.getElementById("signup-location").value.trim();
+    var mPrice = document.getElementById("signup-price").value.trim();
     var mSkills = document.getElementById("signup-skills").value.trim().split(",").map(function(x){ return x.trim(); }).filter(Boolean);
     var mBio = document.getElementById("signup-bio").value.trim();
-    if(!mTitle || !mLoc || mSkills.length === 0 || !mBio){
-      failAuth("Please fill in your job title, location, target skills, and mentor description.");
+    if(!mTitle || !mLoc || !mPrice || mSkills.length === 0 || !mBio){
+      failAuth("Please fill in your job title, location, review price, target skills, and mentor description.");
       return;
     }
 
@@ -2655,7 +2697,7 @@ footer{flex-shrink:0}
       pass: pass,
       title: mTitle,
       location: mLoc,
-      price: "15 JOD",
+      price: mPrice,
       skills: mSkills,
       description: mBio,
       avatar: makePortrait({bg:"#EBF0FA",coat:"#163166",accent:"#E62332",skin:"#E5B494",hair:"#222834",glasses:true})
@@ -2682,26 +2724,75 @@ footer{flex-shrink:0}
   });
 
   // Mentor Page actions
-  document.getElementById("mt-edit-bio-btn").addEventListener("click", function(){
+  var AVATAR_PRESETS = {
+    "navy-beard": {bg:"#EBF0FA",coat:"#163166",accent:"#E62332",skin:"#DFAA86",hair:"#1F2530",glasses:true,beard:true},
+    "royal-hijab": {bg:"#FDEBED",coat:"#214793",accent:"#E62332",skin:"#ECC0A3",hijab:true},
+    "royal-beard": {bg:"#EBF0FA",coat:"#214793",accent:"#E62332",skin:"#E5B494",hair:"#1A1D24",beard:true},
+    "navy-glasses": {bg:"#FDEBED",coat:"#163166",accent:"#E62332",skin:"#EBC1A5",hair:"#3A231E",glasses:true}
+  };
+
+  document.getElementById("mt-edit-profile-btn").addEventListener("click", function(){
     var mt = getActiveMentor();
     if(!mt) return;
-    document.getElementById("mt-bio-input").value = mt.description;
-    document.getElementById("mt-edit-bio-box").hidden = false;
+    document.getElementById("mt-name-input").value = mt.name || "";
+    document.getElementById("mt-price-input").value = mt.price || "15 JOD";
+    document.getElementById("mt-title-input").value = mt.title || "";
+    document.getElementById("mt-location-input").value = mt.location || "";
+    document.getElementById("mt-skills-input").value = (mt.skills || []).join(", ");
+    document.getElementById("mt-bio-input").value = mt.description || "";
+    document.getElementById("mt-avatar-preset").value = "";
+    document.getElementById("mt-avatar-file").value = "";
+    document.getElementById("mt-edit-profile-box").hidden = false;
   });
-  document.getElementById("mt-cancel-bio-btn").addEventListener("click", function(){
-    document.getElementById("mt-edit-bio-box").hidden = true;
+
+  document.getElementById("mt-cancel-profile-btn").addEventListener("click", function(){
+    document.getElementById("mt-edit-profile-box").hidden = true;
   });
-  document.getElementById("mt-save-bio-btn").addEventListener("click", function(){
+
+  document.getElementById("mt-edit-profile-box").addEventListener("submit", function(e){
+    e.preventDefault();
     var mt = getActiveMentor();
     if(!mt) return;
-    var val = document.getElementById("mt-bio-input").value.trim();
-    if(val){
-      mt.description = val;
-      saveDB(DB);
-      toast("Mentor description updated!");
+    var name = document.getElementById("mt-name-input").value.trim();
+    var price = document.getElementById("mt-price-input").value.trim();
+    var title = document.getElementById("mt-title-input").value.trim();
+    var loc = document.getElementById("mt-location-input").value.trim();
+    var skills = document.getElementById("mt-skills-input").value.trim().split(",").map(function(x){ return x.trim(); }).filter(Boolean);
+    var bio = document.getElementById("mt-bio-input").value.trim();
+    if(!name || !price || !title || !loc || skills.length === 0 || !bio){
+      toast("Please fill in all profile fields and at least one skill.");
+      return;
     }
-    document.getElementById("mt-edit-bio-box").hidden = true;
-    renderMentorPage();
+
+    function applyProfileSave(newAvatar){
+      mt.name = name;
+      mt.price = price;
+      mt.title = title;
+      mt.location = loc;
+      mt.skills = skills;
+      mt.description = bio;
+      if(newAvatar) mt.avatar = newAvatar;
+
+      DB.courses.forEach(function(c){ if(c.mentorId === mt.id) c.mentorName = mt.name; });
+      DB.tips.forEach(function(t){ if(t.mentorId === mt.id) t.mentorName = mt.name; });
+
+      saveDB(DB);
+      document.getElementById("mt-edit-profile-box").hidden = true;
+      renderHeader();
+      renderMentorPage();
+      toast("Mentor profile updated!");
+    }
+
+    var fileEl = document.getElementById("mt-avatar-file");
+    var file = fileEl.files && fileEl.files[0];
+    if(file){
+      var reader = new FileReader();
+      reader.onload = function(){ applyProfileSave(String(reader.result || "")); };
+      reader.readAsDataURL(file);
+      return;
+    }
+    var presetKey = document.getElementById("mt-avatar-preset").value;
+    applyProfileSave(presetKey && AVATAR_PRESETS[presetKey] ? makePortrait(AVATAR_PRESETS[presetKey]) : "");
   });
 
   document.getElementById("add-course-form").addEventListener("submit", function(e){

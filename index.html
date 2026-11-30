@@ -147,7 +147,6 @@ footer{flex-shrink:0}
         <a href="#task" data-roles="student" data-i18n="nav.task" hidden>Action</a>
         <a href="#reward" data-roles="student" data-i18n="nav.reward" hidden>Reward</a>
         <a href="#mentor" id="nav-mentor" data-roles="mentor" data-i18n="nav.mentor" hidden>Mentor Workspace</a>
-        <a href="#login" id="nav-login" data-roles="guest,student,mentor" data-i18n="nav.login">Login / Sign Up</a>
       </nav>
       <div id="topbar-auth">
         <button type="button" class="user-chip" id="lang-toggle" aria-label="Switch language">العربية</button>
@@ -1589,7 +1588,6 @@ footer{flex-shrink:0}
 
   function renderHeader(){
     var role = DB.session.role || "guest";
-    var navLogin = document.getElementById("nav-login");
     var chip = document.getElementById("auth-chip");
 
     document.querySelectorAll("#main-nav a[data-roles]").forEach(function(link){
@@ -1599,20 +1597,17 @@ footer{flex-shrink:0}
 
     if(role === "student"){
       var st = getActiveStudent();
-      navLogin.textContent = t("nav.switch");
       chip.href = "#student";
       chip.innerHTML = '<img src="'+esc(st.avatar)+'" alt="">'
         + '<span>'+esc(st.name.split(" ")[0])+'</span>'
         + '<span class="role-pill student">'+esc(t("role.student"))+'</span>';
     } else if(role === "mentor"){
       var mt = getActiveMentor();
-      navLogin.textContent = t("nav.switch");
       chip.href = "#mentor";
       chip.innerHTML = '<img src="'+esc(mt.avatar)+'" alt="">'
         + '<span>'+esc(mt.name.split(" ").slice(0,2).join(" "))+'</span>'
         + '<span class="role-pill">'+esc(t("role.mentor"))+'</span>';
     } else {
-      navLogin.textContent = t("nav.login");
       chip.href = "#login";
       chip.innerHTML = '<span>'+esc(t("nav.login"))+'</span>';
     }

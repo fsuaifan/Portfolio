@@ -251,8 +251,14 @@ footer{flex-shrink:0}
     <select id="job"></select>
 
     <label for="cv">Upload CV (Optional – for smart skill matching)</label>
-    <input type="file" id="cv" accept=".pdf,.doc,.docx,.txt">
+    <input type="file" id="cv" accept=".pdf,.doc,.docx,.txt,.md">
     <p class="hint" id="cv-status" style="margin-top:8px">No CV attached yet — we will match using your major baseline skills.</p>
+
+    <label for="cv-text">CV Summary / Skills Text (auto-filled for .txt/.md, or paste from PDF/Word)</label>
+    <textarea id="cv-text" placeholder="Paste your CV skills, tools, or project bullets to match against your target role..."></textarea>
+
+    <label>Detected &amp; Current Skills (confirm before generating roadmap)</label>
+    <div id="input-skill-checks" class="row" style="gap:8px 14px;margin-top:6px"></div>
 
     <p style="margin-top:20px" class="row">
       <button type="button" class="btn" id="generate-roadmap-btn">Generate My Roadmap</button>
@@ -1076,7 +1082,7 @@ footer{flex-shrink:0}
     return m || DB.mentors[0];
   }
 
-  function populateMajorJobSelects(majorSelId, jobSelId, currentMajor, currentJob){
+  function populateMajorJobSelects(majorSelId, jobSelId, currentMajor, currentJob, onJobChange){
     var mSel = document.getElementById(majorSelId);
     var jSel = document.getElementById(jobSelId);
     if(!mSel || !jSel) return;
@@ -1090,9 +1096,11 @@ footer{flex-shrink:0}
       jSel.innerHTML = jobs.map(function(j){
         return '<option value="'+esc(j)+'"'+(j===currentJob?' selected':'')+'>'+esc(j)+'</option>';
       }).join("");
+      if(onJobChange) onJobChange();
     }
     fillJobs();
     mSel.onchange = fillJobs;
+    jSel.onchange = function(){ if(onJobChange) onJobChange(); };
   }
 
   function renderHeader(){
@@ -1342,13 +1350,83 @@ footer{flex-shrink:0}
     }
   }
 
+  var SKILL_KEYWORDS = {
+    "Thermodynamics": ["thermodynamics", "heat transfer", "hvac", "thermal"],
+    "SolidWorks CAD": ["solidworks", "cad", "3d modeling", "autocad"],
+    "Fluid Mechanics": ["fluid mechanics", "hydraulics", "pumps", "piping"],
+    "Preventive Maintenance": ["preventive maintenance", "pm schedule", "mtbf", "reliability", "vibration"],
+    "Root Cause Analysis": ["root cause", "rca", "5-whys", "fishbone", "fmea"],
+    "ISO Safety Standards": ["iso 45001", "iso safety", "loto", "hazop", "hse", "osha", "safety"],
+    "PLC & SCADA": ["plc", "scada", "ladder logic", "hmi", "siemens", "allen-bradley"],
+    "Process Optimization": ["process optimization", "lean", "six sigma", "bottleneck", "kaizen"],
+    "JavaScript & HTML": ["javascript", "html", "css", "ecmascript", "es6", "dom"],
+    "Git & GitHub": ["git", "github", "gitlab", "version control"],
+    "Data Structures": ["data structures", "algorithms", "leetcode", "trees", "graphs"],
+    "Node.js & APIs": ["node.js", "nodejs", "express", "rest api", "restful", "jwt", "backend"],
+    "SQL Optimization": ["sql", "postgres", "mysql", "indexing", "query optimization", "explain"],
+    "System Design": ["system design", "microservices", "caching", "load balancing", "architecture"],
+    "UI Accessibility": ["accessibility", "a11y", "wcag", "aria", "keyboard navigation"],
+    "Excel & Statistics": ["excel", "statistics", "pivot table", "hypothesis", "regression"],
+    "SQL Basics": ["sql", "select", "join", "database", "queries"],
+    "Python & Pandas": ["python", "pandas", "numpy", "jupyter", "data cleaning"],
+    "Power BI": ["power bi", "powerbi", "dax", "kpi dashboard", "tableau"],
+    "A/B Testing": ["a/b testing", "ab testing", "experimentation", "conversion rate", "p-value"]
+  };
+
+  function extractSkillsFromText(rawText){
+    var text = String(rawText || "").toLowerCase();
+    if(!text.trim()) return [];
+    var matched = [];
+    Object.keys(SKILL_KEYWORDS).forEach(function(skill){
+      var terms = [skill.toLowerCase()].concat(SKILL_KEYWORDS[skill]);
+      var found = terms.some(function(term){ return text.indexOf(term) >= 0; });
+      if(found && matched.indexOf(skill) < 0) matched.push(skill);
+    });
+    return matched;
+  }
+
+  function renderInputSkillCheckboxes(student, extraSkills){
+    var box = document.getElementById("input-skill-checks");
+    if(!box) return;
+    var major = document.getElementById("major").value || student.major;
+    var job = document.getElementById("job").value || student.targetJob;
+    var info = getTrackSkills(major, job);
+    var checkedSet = {};
+    info.baseline.forEach(function(s){ checkedSet[s] = true; });
+    (student.haveSkills || []).forEach(function(s){ checkedSet[s] = true; });
+    (student.cvMatchedSkills || []).forEach(function(s){ checkedSet[s] = true; });
+    (student.verifiedSkills || []).forEach(function(s){ checkedSet[s] = true; });
+    (extraSkills || []).forEach(function(s){ checkedSet[s] = true; });
+
+    var verSet = {};
+    (student.verifiedSkills || []).forEach(function(s){ verSet[s] = true; });
+
+    box.innerHTML = info.required.map(function(sk){
+      var isVer = !!verSet[sk];
+      var isChk = !!checkedSet[sk];
+      return '<label style="display:inline-flex;align-items:center;gap:6px;margin:0;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--white);font-weight:600;font-size:.86rem;cursor:pointer">'
+        + '<input type="checkbox" class="input-skill-cb" value="'+esc(sk)+'"'+(isChk?' checked':'')+(isVer?' disabled':'')+'>'
+        + '<span>'+esc(sk)+(isVer?' (Verified)':'')+'</span>'
+        + '</label>';
+    }).join("");
+  }
+
   function renderInput(){
     var st = getActiveStudent();
-    populateMajorJobSelects("major", "job", st.major, st.targetJob);
+    populateMajorJobSelects("major", "job", st.major, st.targetJob, function(){
+      renderInputSkillCheckboxes(getActiveStudent());
+    });
     var cvStatus = document.getElementById("cv-status");
-    cvStatus.textContent = st.cvName
-      ? ("Attached CV: " + st.cvName + " (Skills matched against " + st.major + ")")
-      : "No CV attached yet — we will match using your major baseline skills.";
+    var cvMatches = st.cvMatchedSkills || [];
+    if(st.cvName){
+      cvStatus.textContent = cvMatches.length
+        ? ("Attached CV: " + st.cvName + " · Matched skills: " + cvMatches.join(", "))
+        : ("Attached CV: " + st.cvName + " · No extra keywords matched yet — paste CV text or check skills below.");
+    } else {
+      cvStatus.textContent = "No CV attached yet — we will match using your major baseline skills.";
+    }
+    document.getElementById("cv-text").value = st.cvText || "";
+    renderInputSkillCheckboxes(st);
   }
 
   function renderGap(){
@@ -1363,11 +1441,14 @@ footer{flex-shrink:0}
 
     var verSet = {};
     (st.verifiedSkills || []).forEach(function(s){ verSet[s] = true; });
+    var cvSet = {};
+    (st.cvMatchedSkills || []).forEach(function(s){ cvSet[s] = true; });
 
     document.getElementById("gap-have-list").innerHTML = r.have.map(function(sk){
-      return '<li><span><span class="m">[✓]</span> '+esc(sk)+'</span>'
-        + (verSet[sk] ? '<span class="tag ok">Mentor Verified</span>' : '<span class="tag">Baseline</span>')
-        + '</li>';
+      var badge = verSet[sk]
+        ? '<span class="tag ok">Mentor Verified</span>'
+        : (cvSet[sk] ? '<span class="tag">CV Matched</span>' : '<span class="tag">Baseline</span>');
+      return '<li><span><span class="m">[✓]</span> '+esc(sk)+'</span>'+badge+'</li>';
     }).join("");
 
     var missEl = document.getElementById("gap-miss-list");
@@ -2143,10 +2224,41 @@ footer{flex-shrink:0}
   });
 
   // Onboarding / Input screen
+  function analyzeCvTextAndPreview(fileName){
+    var st = getActiveStudent();
+    var textVal = document.getElementById("cv-text").value;
+    var matched = extractSkillsFromText(textVal + " " + (fileName || ""));
+    st.cvMatchedSkills = matched;
+    var statusEl = document.getElementById("cv-status");
+    if(matched.length){
+      statusEl.textContent = (fileName ? fileName + " — " : "") + "Matched " + matched.length + " skill(s): " + matched.join(", ");
+    } else if(fileName){
+      statusEl.textContent = fileName + " attached — no plain-text skill keywords detected automatically. Paste your CV text or select skills below.";
+    } else {
+      statusEl.textContent = "No CV attached yet — matching using baseline and selected skills.";
+    }
+    renderInputSkillCheckboxes(st, matched);
+  }
+
+  document.getElementById("cv-text").addEventListener("input", function(){
+    var fileInput = document.getElementById("cv");
+    var fname = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : getActiveStudent().cvName;
+    analyzeCvTextAndPreview(fname);
+  });
+
   document.getElementById("cv").addEventListener("change", function(){
     var file = this.files && this.files[0];
-    if(file){
-      document.getElementById("cv-status").textContent = "Ready to analyze: " + file.name;
+    if(!file) return;
+    var ext = (file.name.split(".").pop() || "").toLowerCase();
+    if(ext === "txt" || ext === "md"){
+      var reader = new FileReader();
+      reader.onload = function(){
+        document.getElementById("cv-text").value = String(reader.result || "");
+        analyzeCvTextAndPreview(file.name);
+      };
+      reader.readAsText(file);
+    } else {
+      analyzeCvTextAndPreview(file.name);
     }
   });
 
@@ -2156,18 +2268,29 @@ footer{flex-shrink:0}
     var job = document.getElementById("job").value;
     var fileInput = document.getElementById("cv");
     var cvFile = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : st.cvName;
+    var cvText = document.getElementById("cv-text").value.trim();
+    var matchedFromCv = extractSkillsFromText(cvText + " " + (cvFile || ""));
 
     var info = getTrackSkills(major, job);
     st.major = major;
     st.targetJob = job;
     st.cvName = cvFile || "";
-    var merged = info.baseline.slice();
+    st.cvText = cvText;
+    st.cvMatchedSkills = matchedFromCv;
+
+    var merged = [];
+    document.querySelectorAll(".input-skill-cb:checked").forEach(function(cb){
+      if(merged.indexOf(cb.value) < 0) merged.push(cb.value);
+    });
+    if(merged.length === 0) merged = info.baseline.slice();
+    matchedFromCv.forEach(function(ms){ if(merged.indexOf(ms) < 0) merged.push(ms); });
     (st.verifiedSkills || []).forEach(function(vs){ if(merged.indexOf(vs) < 0) merged.push(vs); });
+
     st.haveSkills = merged;
     st.tracker = st.tracker || [];
     st.tracker.unshift("Roadmap: " + job);
     saveDB(DB);
-    toast("Roadmap generated for " + job + "!");
+    toast("Roadmap generated for " + job + (matchedFromCv.length ? (" (" + matchedFromCv.length + " CV skills matched)") : "!"));
     location.hash = "#gap";
   });
 

@@ -450,36 +450,64 @@ footer{flex-shrink:0}
       </div>
     </div>
 
-    <div class="stat-grid">
-      <div class="stat-box"><div class="stat-num" id="st-stat-have">0</div><div class="stat-lbl">Skills You Have</div></div>
-      <div class="stat-box red"><div class="stat-num" id="st-stat-miss">0</div><div class="stat-lbl">Gaps Remaining</div></div>
-      <div class="stat-box"><div class="stat-num" id="st-stat-verified">0</div><div class="stat-lbl">Verified Badges</div></div>
-      <div class="stat-box red"><div class="stat-num" id="st-stat-applied">0</div><div class="stat-lbl">Applied Jobs</div></div>
+    <div class="tabs" role="tablist" aria-label="Student dashboard sections" style="margin:16px 0">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" id="st-tab-workspace" data-st-tab="workspace">Learning Workspace</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="st-tab-profile" data-st-tab="profile">My Profile &amp; Portfolio</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="st-tab-mentors" data-st-tab="mentors">Browse Mentors</button>
     </div>
 
-    <div class="cols">
-      <div class="panel white">
-        <h3>My Missing Skills &amp; Submissions</h3>
-        <ul class="list miss" id="st-missing-list"></ul>
-        <h3 style="margin-top:16px">Task Submissions &amp; Feedback</h3>
-        <ul class="list" id="st-submissions-list"></ul>
-      </div>
+    <div id="st-pane-workspace">
+      <div class="cols">
+        <div class="panel white">
+          <h3>My Missing Skills</h3>
+          <ul class="list miss" id="st-missing-list"></ul>
+          <h3 style="margin-top:16px">Task Submissions &amp; Feedback</h3>
+          <ul class="list" id="st-submissions-list"></ul>
+        </div>
 
-      <div class="panel white">
-        <h3>Recommended Courses from Mentors</h3>
-        <ul class="list" id="st-courses-list"></ul>
-        <h3 style="margin-top:16px">Latest Mentor Tips</h3>
-        <ul class="list" id="st-tips-list"></ul>
+        <div class="panel white">
+          <h3>Recommended Courses from Mentors</h3>
+          <ul class="list" id="st-courses-list"></ul>
+          <h3 style="margin-top:16px">Latest Mentor Tips</h3>
+          <ul class="list" id="st-tips-list"></ul>
+        </div>
       </div>
     </div>
 
-    <div class="panel white">
-      <div class="between">
-        <h3 style="margin:0">Industry Mentorships</h3>
-        <span class="muted">Click Enroll &amp; Explore to view each mentor’s courses &amp; mini-tasks</span>
+    <div id="st-pane-profile" hidden>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num" id="st-stat-have">0</div><div class="stat-lbl">Skills You Have</div></div>
+        <div class="stat-box red"><div class="stat-num" id="st-stat-miss">0</div><div class="stat-lbl">Gaps Remaining</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-stat-verified">0</div><div class="stat-lbl">Verified Badges</div></div>
+        <div class="stat-box red"><div class="stat-num" id="st-stat-applied">0</div><div class="stat-lbl">Applied Jobs</div></div>
       </div>
-      <div id="st-mentor-filters" style="margin-top:10px"></div>
-      <div class="grid3" id="st-mentors-grid" style="margin-bottom:0"></div>
+
+      <div class="cols">
+        <div class="panel white">
+          <h3>Verified Badges &amp; Skills</h3>
+          <div id="st-profile-badges" style="margin-bottom:14px"></div>
+          <h3>Covered Skills (Baseline &amp; CV)</h3>
+          <div class="tags" id="st-profile-skills"></div>
+        </div>
+        <div class="panel white">
+          <div class="between" style="margin-bottom:8px">
+            <h3 style="margin:0">Applied Jobs</h3>
+            <a class="btn small ghost" href="#reward">Explore Matching Jobs</a>
+          </div>
+          <ul class="list" id="st-profile-jobs"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="st-pane-mentors" hidden>
+      <div class="panel white">
+        <div class="between">
+          <h3 style="margin:0">Industry Mentorships</h3>
+          <span class="muted">Click Enroll &amp; Explore to view each mentor’s courses &amp; mini-tasks</span>
+        </div>
+        <div id="st-mentor-filters" style="margin-top:10px"></div>
+        <div class="grid3" id="st-mentors-grid" style="margin-bottom:0"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -1015,6 +1043,7 @@ footer{flex-shrink:0}
   var DB = loadDB();
   var showAllMentors = false;
   var mentorFilters = {};
+  var studentTab = "workspace";
   var authRole = "student";
   var authMode = "login";
   var toastTimer = null;
@@ -1973,6 +2002,21 @@ footer{flex-shrink:0}
     populateMajorJobSelects("signup-major", "signup-job", "Mechanical Engineering", "Mechanical Maintenance Engineer");
   }
 
+  function setStudentTab(tab){
+    studentTab = tab || "workspace";
+    var tabs = ["workspace", "profile", "mentors"];
+    tabs.forEach(function(key){
+      var btn = document.getElementById("st-tab-" + key);
+      var pane = document.getElementById("st-pane-" + key);
+      var active = key === studentTab;
+      if(btn){
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      }
+      if(pane) pane.hidden = !active;
+    });
+  }
+
   function renderStudentPage(){
     var guard = document.getElementById("student-guard");
     var dash = document.getElementById("student-dashboard");
@@ -2050,6 +2094,27 @@ footer{flex-shrink:0}
     }
 
     renderMentorDirectory("student", "st-mentor-filters", "st-mentors-grid", 0);
+
+    var verSkills = st.verifiedSkills || [];
+    document.getElementById("st-profile-badges").innerHTML = verSkills.length
+      ? verSkills.map(function(sk){ return '<span class="badge">✓ '+esc(sk)+'</span>'; }).join("")
+      : '<p class="muted" style="margin:0">No verified badges yet. Submit a mini-task in Learning Workspace to get verified.</p>';
+
+    document.getElementById("st-profile-skills").innerHTML = r.have.length
+      ? r.have.map(function(sk){
+          var isV = verSkills.indexOf(sk) >= 0;
+          return '<span class="tag '+(isV?'ok':'')+'">'+(isV?'✓ ':'')+esc(sk)+'</span>';
+        }).join("")
+      : '<span class="muted">No skills recorded yet.</span>';
+
+    var appliedList = st.appliedJobs || [];
+    document.getElementById("st-profile-jobs").innerHTML = appliedList.length
+      ? appliedList.map(function(j){
+          return '<li><span><strong>'+esc(j)+'</strong></span><span class="tag ok">✓ Applied</span></li>';
+        }).join("")
+      : '<li><span class="muted">No job applications sent yet. Visit Reward to apply with your verified profile.</span></li>';
+
+    setStudentTab(studentTab);
   }
 
   function renderMentorPage(){
@@ -2304,6 +2369,12 @@ footer{flex-shrink:0}
   }
 
   // Event wiring
+  document.querySelectorAll("[data-st-tab]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      setStudentTab(btn.getAttribute("data-st-tab"));
+    });
+  });
+
   document.getElementById("toggle-all-mentors").addEventListener("click", function(){
     showAllMentors = !showAllMentors;
     renderHome();

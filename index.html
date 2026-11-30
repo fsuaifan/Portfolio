@@ -341,83 +341,63 @@ footer{flex-shrink:0}
   </p>
 </section>
 
-<!-- Screen 6: Login / Sign Up (Temp Auth + Dummy Data Store) -->
+<!-- Screen 6: Login / Sign Up -->
 <section class="screen" id="screen-login">
-  <div class="between">
-    <div>
-      <h2>Temp Login &amp; Sign Up</h2>
-      <p class="muted">Choose <strong>Student</strong> or <strong>Mentor</strong>. Every login or sign-up is added directly to the live dummy data.</p>
+  <div style="max-width:540px;margin:0 auto">
+    <div class="between" style="margin-bottom:14px">
+      <div>
+        <h2 style="margin-bottom:4px">Login &amp; Sign Up</h2>
+        <p class="muted" style="margin:0">Choose <strong>Student</strong> or <strong>Mentor</strong> to sign in or create an account.</p>
+      </div>
+      <button type="button" class="btn ghost small" id="reset-demo-btn">Reset Demo Data</button>
     </div>
-    <button type="button" class="btn ghost small" id="reset-demo-btn">Reset Dummy Data</button>
-  </div>
 
-  <div class="cols">
     <div class="panel accent-navy">
-      <div class="tabs" role="tablist" aria-label="Account role">
-        <button type="button" class="tab-btn active" id="role-tab-student" data-role="student">Student Account</button>
-        <button type="button" class="tab-btn red-active" id="role-tab-mentor" data-role="mentor">Mentor Account</button>
-      </div>
-      <div class="tabs" role="tablist" aria-label="Auth mode">
-        <button type="button" class="tab-btn active" id="mode-tab-login" data-mode="login">Temp Login</button>
-        <button type="button" class="tab-btn" id="mode-tab-signup" data-mode="signup">Sign Up (New)</button>
-      </div>
-
-      <form id="auth-form">
-        <div id="auth-name-wrap">
-          <label for="auth-name">Full Name <span class="muted" id="auth-name-hint">(optional for existing email, saved if new)</span></label>
-          <input type="text" id="auth-name" placeholder="e.g. Layla Mansour">
-        </div>
-
-        <label for="auth-email">Email</label>
-        <input type="email" id="auth-email" required placeholder="e.g. layla@university.edu.jo">
-
-        <label for="auth-pass">Password</label>
-        <input type="password" id="auth-pass" required value="1234" placeholder="Any temp password">
-
-        <div id="signup-student-fields" hidden>
-          <label for="signup-major">Major</label>
-          <select id="signup-major"></select>
-          <label for="signup-job">Target Job</label>
-          <select id="signup-job"></select>
-        </div>
-
-        <div id="signup-mentor-fields" hidden>
-          <label for="signup-title">Job Title &amp; Company</label>
-          <input type="text" id="signup-title" placeholder="e.g. Senior Civil Engineer, Dar Al-Handasah">
-          <label for="signup-location">Location</label>
-          <input type="text" id="signup-location" placeholder="e.g. Amman, Jordan / Dubai, UAE">
-          <label for="signup-skills">Target Skills (comma-separated)</label>
-          <input type="text" id="signup-skills" placeholder="e.g. Structural Analysis, Revit, Project Management">
-          <label for="signup-bio">Short Mentor Description</label>
-          <textarea id="signup-bio" placeholder="Briefly describe your industry background and how you help graduates..."></textarea>
-        </div>
-
-        <p style="margin-top:16px">
-          <button type="submit" class="btn" id="auth-submit-btn">Login as Student</button>
-        </p>
-      </form>
+    <div class="tabs" role="tablist" aria-label="Account role">
+      <button type="button" class="tab-btn active" id="role-tab-student" data-role="student">Student Account</button>
+      <button type="button" class="tab-btn red-active" id="role-tab-mentor" data-role="mentor">Mentor Account</button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Auth mode">
+      <button type="button" class="tab-btn active" id="mode-tab-login" data-mode="login">Login</button>
+      <button type="button" class="tab-btn" id="mode-tab-signup" data-mode="signup">Sign Up (New)</button>
     </div>
 
-    <div>
-      <div class="panel accent-red">
-        <h3>1-Click Temp Logins (Dummy Accounts)</h3>
-        <p class="muted" style="margin-top:0">Jump straight into either user page, or test adding a new email on the left.</p>
-        <strong style="color:var(--navy);font-size:.9rem">Students</strong>
-        <div class="row" id="quick-students" style="margin:8px 0 14px"></div>
-        <strong style="color:var(--navy);font-size:.9rem">Mentors</strong>
-        <div class="row" id="quick-mentors" style="margin:8px 0 4px"></div>
+    <form id="auth-form">
+      <div id="auth-name-wrap" hidden>
+        <label for="auth-name">Full Name</label>
+        <input type="text" id="auth-name" placeholder="e.g. Layla Mansour">
       </div>
 
-      <div class="panel white">
-        <h3>Live Dummy Data Log (Logins &amp; Sign Ups)</h3>
-        <p class="muted" style="margin-top:0">Updates automatically whenever someone logs in or signs up.</p>
-        <div style="overflow-x:auto">
-          <table class="data-tbl">
-            <thead><tr><th>Action</th><th>Role</th><th>Name</th><th>Email</th></tr></thead>
-            <tbody id="login-log-body"></tbody>
-          </table>
-        </div>
+      <label for="auth-email">Email</label>
+      <input type="email" id="auth-email" required placeholder="e.g. layla@university.edu.jo">
+
+      <label for="auth-pass">Password</label>
+      <input type="password" id="auth-pass" required autocomplete="current-password" placeholder="Enter password">
+
+      <div id="signup-student-fields" hidden>
+        <label for="signup-major">Major</label>
+        <select id="signup-major"></select>
+        <label for="signup-job">Target Job</label>
+        <select id="signup-job"></select>
       </div>
+
+      <div id="signup-mentor-fields" hidden>
+        <label for="signup-title">Job Title &amp; Company</label>
+        <input type="text" id="signup-title" placeholder="e.g. Senior Civil Engineer, Dar Al-Handasah">
+        <label for="signup-location">Location</label>
+        <input type="text" id="signup-location" placeholder="e.g. Amman, Jordan / Dubai, UAE">
+        <label for="signup-skills">Target Skills (comma-separated)</label>
+        <input type="text" id="signup-skills" placeholder="e.g. Structural Analysis, Revit, Project Management">
+        <label for="signup-bio">Short Mentor Description</label>
+        <textarea id="signup-bio" placeholder="Briefly describe your industry background and how you help graduates..."></textarea>
+      </div>
+
+      <p id="auth-error" role="alert" style="color:var(--red-deep);font-weight:600;font-size:.9rem;margin:12px 0 0" hidden></p>
+
+      <p style="margin-top:16px">
+        <button type="submit" class="btn" id="auth-submit-btn" style="width:100%">Login as Student</button>
+      </p>
+    </form>
     </div>
   </div>
 </section>
@@ -426,8 +406,8 @@ footer{flex-shrink:0}
 <section class="screen" id="screen-student">
   <div id="student-guard" class="panel accent-red" hidden>
     <h3>Sign in as a Student to view your Student Page</h3>
-    <p>You can sign up as a new student or use a 1-click temp student login.</p>
-    <a class="btn" href="#login">Go to Temp Login / Sign Up</a>
+    <p>Sign in or create a new student account to access your dashboard.</p>
+    <a class="btn" href="#login">Go to Login / Sign Up</a>
   </div>
 
   <div id="student-dashboard" hidden>
@@ -1138,10 +1118,11 @@ footer{flex-shrink:0}
   }
 
   function renderMentorCardHTML(m){
+    var isStudent = DB.session.role === "student";
     var st = getActiveStudent();
-    var chosenId = st.chosenMentorId || null;
-    var isChosen = chosenId === m.id;
-    var lockedOut = !!(chosenId && !isChosen);
+    var chosenId = isStudent ? (st.chosenMentorId || null) : null;
+    var isChosen = isStudent && chosenId === m.id;
+    var lockedOut = !!(isStudent && chosenId && !isChosen);
 
     var skillsHtml = m.skills.map(function(sk){
       return '<span class="tag">'+esc(sk)+'</span>';
@@ -1149,11 +1130,13 @@ footer{flex-shrink:0}
     var taskCount = DB.miniTasks.filter(function(t){ return t.mentorId === m.id; }).length;
     var courseCount = DB.courses.filter(function(c){ return c.mentorId === m.id; }).length;
 
-    var btnHtml = isChosen
-      ? '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Open My Mentorship</button>'
-      : (lockedOut
-        ? '<button type="button" class="btn small" disabled title="You can only choose one mentor">1 Mentor Chosen</button>'
-        : '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Choose Mentor &amp; Start</button>');
+    var btnHtml = !isStudent
+      ? '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Login to Choose Mentor</button>'
+      : (isChosen
+        ? '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Open My Mentorship</button>'
+        : (lockedOut
+          ? '<button type="button" class="btn small" disabled title="You can only choose one mentor">1 Mentor Chosen</button>'
+          : '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Choose Mentor &amp; Start</button>'));
 
     return '<div class="card tall" style="'+(isChosen?'border-left-color:var(--ok);background:#F9FCFA':(lockedOut?'opacity:.78':''))+'">'
       + '<div>'
@@ -1178,6 +1161,15 @@ footer{flex-shrink:0}
         var mId = btn.getAttribute("data-mentor-id");
         var mentor = DB.mentors.find(function(x){ return x.id === mId; });
         if(!mentor) return;
+        if(DB.session.role !== "student"){
+          DB.selectedMentorId = mentor.id;
+          saveDB(DB);
+          toast(DB.session.role === "mentor"
+            ? "Switch to a Student account to choose a mentor."
+            : "Please log in or sign up first to choose a mentor.");
+          location.hash = "#login";
+          return;
+        }
         var st = getActiveStudent();
         if(st.chosenMentorId && st.chosenMentorId !== mentor.id){
           toast("You can only choose one mentor. Leave your current mentor first.");
@@ -1185,7 +1177,7 @@ footer{flex-shrink:0}
         }
         if(!st.chosenMentorId){
           st.chosenMentorId = mentor.id;
-          addNotification((st.name || "Guest") + " chose mentor: " + mentor.name);
+          addNotification(st.name + " chose mentor: " + mentor.name);
           toast("Chosen " + mentor.name + "! Courses & tips unlocked.");
         }
         DB.selectedMentorId = mentor.id;
@@ -1408,16 +1400,19 @@ footer{flex-shrink:0}
       return '<option value="'+esc(m.id)+'"'+(m.id===mentor.id?' selected':'')+'>'+esc(m.name)+(st.chosenMentorId===m.id?' (Chosen)':'')+'</option>';
     }).join("");
 
-    var chosenId = st.chosenMentorId || null;
-    var isChosen = chosenId === mentor.id;
-    var hasOtherChosen = !!(chosenId && !isChosen);
+    var isStudent = DB.session.role === "student";
+    var chosenId = isStudent ? (st.chosenMentorId || null) : null;
+    var isChosen = isStudent && chosenId === mentor.id;
+    var hasOtherChosen = !!(isStudent && chosenId && !isChosen);
     var otherMentor = hasOtherChosen ? DB.mentors.find(function(m){ return m.id === chosenId; }) : null;
 
-    var actionBtnHtml = isChosen
-      ? '<div class="row"><span class="tag ok">✓ Your Chosen Mentor</span><button type="button" class="btn small ghost" id="ms-leave-btn">Leave Mentor</button></div>'
-      : (hasOtherChosen
-        ? '<button type="button" class="btn small" disabled>1 Mentor Already Chosen</button>'
-        : '<button type="button" class="btn small" id="ms-choose-btn">Choose This Mentor</button>');
+    var actionBtnHtml = !isStudent
+      ? '<a class="btn small" href="#login">Login to Choose Mentor</a>'
+      : (isChosen
+        ? '<div class="row"><span class="tag ok">✓ Your Chosen Mentor</span><button type="button" class="btn small ghost" id="ms-leave-btn">Leave Mentor</button></div>'
+        : (hasOtherChosen
+          ? '<button type="button" class="btn small" disabled>1 Mentor Already Chosen</button>'
+          : '<button type="button" class="btn small" id="ms-choose-btn">Choose This Mentor</button>'));
 
     document.getElementById("ms-mentor-header").innerHTML =
       '<div class="between">'
@@ -1436,9 +1431,14 @@ footer{flex-shrink:0}
     var chooseBtn = document.getElementById("ms-choose-btn");
     if(chooseBtn){
       chooseBtn.addEventListener("click", function(){
+        if(DB.session.role !== "student"){
+          toast("Please log in as a Student first to choose a mentor.");
+          location.hash = "#login";
+          return;
+        }
         st.chosenMentorId = mentor.id;
         saveDB(DB);
-        addNotification((st.name || "Guest") + " chose mentor: " + mentor.name);
+        addNotification(st.name + " chose mentor: " + mentor.name);
         toast("Chosen " + mentor.name + "! Courses & tips unlocked.");
         renderMentorship();
       });
@@ -1457,13 +1457,18 @@ footer{flex-shrink:0}
     var ctCols = document.getElementById("ms-courses-tips-cols");
     var tasksPanel = document.getElementById("ms-tasks-panel");
 
-    if(!isChosen){
+    if(!isStudent || !isChosen){
       lockedNotice.hidden = false;
       ctCols.hidden = true;
       tasksPanel.hidden = true;
       var lockMsg = document.getElementById("ms-locked-msg");
       var lockAct = document.getElementById("ms-locked-actions");
-      if(hasOtherChosen && otherMentor){
+      if(!isStudent){
+        lockMsg.textContent = DB.session.role === "mentor"
+          ? "Log in with a Student account to choose a mentor and unlock their courses, tips, and mini-tasks."
+          : "You must log in or sign up as a Student before choosing a mentor.";
+        lockAct.innerHTML = '<a class="btn small" href="#login">Login / Sign Up as Student</a>';
+      } else if(hasOtherChosen && otherMentor){
         lockMsg.textContent = "You can only choose one mentor at a time. You currently chose " + otherMentor.name + ". Leave your current mentor to choose " + mentor.name + ".";
         lockAct.innerHTML = '<button type="button" class="btn small secondary" id="ms-go-chosen-btn">Go to ' + esc(otherMentor.name) + '</button>'
           + '<button type="button" class="btn small ghost" id="ms-switch-leave-btn">Leave ' + esc(otherMentor.name) + '</button>';
@@ -1484,7 +1489,7 @@ footer{flex-shrink:0}
         document.getElementById("ms-unlock-choose-btn").addEventListener("click", function(){
           st.chosenMentorId = mentor.id;
           saveDB(DB);
-          addNotification((st.name || "Guest") + " chose mentor: " + mentor.name);
+          addNotification(st.name + " chose mentor: " + mentor.name);
           toast("Chosen " + mentor.name + "! Courses & tips unlocked.");
           renderMentorship();
         });
@@ -1707,6 +1712,18 @@ footer{flex-shrink:0}
     document.getElementById("reward-to-student").hidden = (DB.session.role !== "student");
   }
 
+  function setAuthError(msg){
+    var errEl = document.getElementById("auth-error");
+    if(!errEl) return;
+    if(msg){
+      errEl.textContent = msg;
+      errEl.hidden = false;
+    } else {
+      errEl.textContent = "";
+      errEl.hidden = true;
+    }
+  }
+
   function renderLoginScreen(){
     var isSignup = authMode === "signup";
     document.getElementById("role-tab-student").classList.toggle("active", authRole === "student");
@@ -1714,44 +1731,17 @@ footer{flex-shrink:0}
     document.getElementById("mode-tab-login").classList.toggle("active", !isSignup);
     document.getElementById("mode-tab-signup").classList.toggle("active", isSignup);
 
+    document.getElementById("auth-name-wrap").hidden = !isSignup;
+    document.getElementById("auth-name").required = isSignup;
     document.getElementById("signup-student-fields").hidden = !(isSignup && authRole === "student");
     document.getElementById("signup-mentor-fields").hidden = !(isSignup && authRole === "mentor");
-    document.getElementById("auth-name-hint").textContent = isSignup ? "(required)" : "(optional for existing email, saved if new)";
-    document.getElementById("auth-submit-btn").textContent = (isSignup ? "Sign Up & Add " : "Temp Login as ") + (authRole === "student" ? "Student" : "Mentor");
+    document.getElementById("auth-submit-btn").textContent = (isSignup ? "Sign Up as " : "Login as ") + (authRole === "student" ? "Student" : "Mentor");
 
+    var passEl = document.getElementById("auth-pass");
+    passEl.value = "";
+    passEl.setAttribute("autocomplete", isSignup ? "new-password" : "current-password");
+    setAuthError("");
     populateMajorJobSelects("signup-major", "signup-job", "Mechanical Engineering", "Mechanical Maintenance Engineer");
-
-    var qs = document.getElementById("quick-students");
-    qs.innerHTML = DB.students.map(function(s){
-      return '<button type="button" class="btn small secondary quick-login-btn" data-role="student" data-id="'+esc(s.id)+'">'+esc(s.name)+'</button>';
-    }).join("");
-
-    var qm = document.getElementById("quick-mentors");
-    qm.innerHTML = DB.mentors.map(function(m){
-      return '<button type="button" class="btn small quick-login-btn" data-role="mentor" data-id="'+esc(m.id)+'">'+esc(m.name)+'</button>';
-    }).join("");
-
-    document.querySelectorAll(".quick-login-btn").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        var role = btn.getAttribute("data-role");
-        var id = btn.getAttribute("data-id");
-        var user = (role === "student" ? DB.students : DB.mentors).find(function(u){ return u.id === id; });
-        if(!user) return;
-        DB.session = { role: role, userId: user.id };
-        DB.loginLog.unshift({ action: "Temp Login", role: role, name: user.name, email: user.email, time: new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}) });
-        if(DB.loginLog.length > 12) DB.loginLog.length = 12;
-        setHeroView(true);
-        saveDB(DB);
-        renderHeader();
-        toast("Logged in as " + user.name + " (" + role + ")");
-        location.hash = "#home";
-      });
-    });
-
-    document.getElementById("login-log-body").innerHTML = DB.loginLog.map(function(row){
-      return '<tr><td><span class="tag '+(row.action==="Sign Up"?"red":"")+'">'+esc(row.action)+'</span></td>'
-        + '<td>'+esc(row.role)+'</td><td>'+esc(row.name)+'</td><td>'+esc(row.email)+'</td></tr>';
-    }).join("");
   }
 
   function renderStudentPage(){
@@ -2172,43 +2162,75 @@ footer{flex-shrink:0}
   document.getElementById("mode-tab-login").addEventListener("click", function(){ authMode = "login"; renderLoginScreen(); });
   document.getElementById("mode-tab-signup").addEventListener("click", function(){ authMode = "signup"; renderLoginScreen(); });
 
+  function findUserByEmail(list, email){
+    return list.find(function(u){ return u.email.toLowerCase() === email; }) || null;
+  }
+
+  function completeAuthSession(form, role, user, actionLabel, toastMsg){
+    var nowTime = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    DB.session = { role: role, userId: user.id };
+    DB.loginLog.unshift({ action: actionLabel, role: role, name: user.name, email: user.email, time: nowTime });
+    setHeroView(true);
+    saveDB(DB);
+    setAuthError("");
+    toast(toastMsg);
+    form.reset();
+    document.getElementById("auth-pass").value = "";
+    location.hash = "#home";
+  }
+
   document.getElementById("auth-form").addEventListener("submit", function(e){
     e.preventDefault();
+    setAuthError("");
     var name = document.getElementById("auth-name").value.trim();
     var email = document.getElementById("auth-email").value.trim().toLowerCase();
-    var pass = document.getElementById("auth-pass").value || "1234";
-    if(!email){ toast("Please enter an email."); return; }
+    var pass = document.getElementById("auth-pass").value;
 
-    var nowTime = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    function failAuth(msg){
+      setAuthError(msg);
+      toast(msg);
+    }
 
-    if(authRole === "student"){
-      var existing = DB.students.find(function(s){ return s.email.toLowerCase() === email; });
-      if(existing && authMode === "login"){
-        DB.session = { role: "student", userId: existing.id };
-        DB.loginLog.unshift({ action: "Temp Login", role: "student", name: existing.name, email: existing.email, time: nowTime });
-        setHeroView(true);
-        saveDB(DB);
-        toast("Welcome back, " + existing.name + "!");
-        location.hash = "#home";
+    if(!email){ failAuth("Please enter an email address."); return; }
+    if(!pass){ failAuth("Please enter your password."); return; }
+
+    var isStudent = authRole === "student";
+    var targetList = isStudent ? DB.students : DB.mentors;
+    var otherList = isStudent ? DB.mentors : DB.students;
+    var existing = findUserByEmail(targetList, email);
+    var otherMatch = findUserByEmail(otherList, email);
+
+    if(authMode === "login"){
+      if(!existing){
+        if(otherMatch){
+          failAuth("This email belongs to a " + (isStudent ? "Mentor" : "Student") + " account. Switch account tabs to log in.");
+        } else {
+          failAuth("No " + authRole + " account found with that email. Please sign up first.");
+        }
         return;
       }
-      if(existing && authMode === "signup"){
-        toast("Email already exists in dummy data — logging you in!");
-        DB.session = { role: "student", userId: existing.id };
-        DB.loginLog.unshift({ action: "Login", role: "student", name: existing.name, email: existing.email, time: nowTime });
-        setHeroView(true);
-        saveDB(DB);
-        location.hash = "#home";
+      if(existing.pass !== pass){
+        failAuth("Incorrect password. Please try again.");
         return;
       }
+      completeAuthSession(this, authRole, existing, "Login", "Welcome back, " + existing.name + "!");
+      return;
+    }
 
-      var major = authMode === "signup" ? document.getElementById("signup-major").value : "Mechanical Engineering";
-      var job = authMode === "signup" ? document.getElementById("signup-job").value : "Mechanical Maintenance Engineer";
+    if(!name){ failAuth("Please enter your full name."); return; }
+    if(pass.length < 4){ failAuth("Password must be at least 4 characters."); return; }
+    if(existing || otherMatch){
+      failAuth("An account with this email already exists. Please log in instead.");
+      return;
+    }
+
+    if(isStudent){
+      var major = document.getElementById("signup-major").value;
+      var job = document.getElementById("signup-job").value;
       var info = getTrackSkills(major, job);
-      var finalName = name || email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, function(c){ return c.toUpperCase(); });
       var newStudent = {
         id: "s_" + Date.now(),
-        name: finalName,
+        name: name,
         email: email,
         pass: pass,
         major: major,
@@ -2222,77 +2244,46 @@ footer{flex-shrink:0}
         submissions: [],
         appliedJobs: [],
         tracker: [],
-        avatar: makeInitialsAvatar(finalName, false)
+        avatar: makeInitialsAvatar(name, false)
       };
       DB.students.unshift(newStudent);
-      DB.session = { role: "student", userId: newStudent.id };
-      DB.loginLog.unshift({ action: authMode === "signup" ? "Sign Up" : "Temp Login (Added)", role: "student", name: newStudent.name, email: newStudent.email, time: nowTime });
-      setHeroView(true);
-      saveDB(DB);
-      addNotification("New student added to dummy data: " + newStudent.name);
-      toast("Added " + newStudent.name + " to dummy students & logged in!");
-      this.reset();
-      document.getElementById("auth-pass").value = "1234";
-      location.hash = "#home";
-    } else {
-      var existingM = DB.mentors.find(function(m){ return m.email.toLowerCase() === email; });
-      if(existingM && authMode === "login"){
-        DB.session = { role: "mentor", userId: existingM.id };
-        DB.loginLog.unshift({ action: "Temp Login", role: "mentor", name: existingM.name, email: existingM.email, time: nowTime });
-        setHeroView(true);
-        saveDB(DB);
-        toast("Welcome back, " + existingM.name + "!");
-        location.hash = "#home";
-        return;
-      }
-      if(existingM && authMode === "signup"){
-        toast("Mentor email already exists — logging you in!");
-        DB.session = { role: "mentor", userId: existingM.id };
-        DB.loginLog.unshift({ action: "Login", role: "mentor", name: existingM.name, email: existingM.email, time: nowTime });
-        setHeroView(true);
-        saveDB(DB);
-        location.hash = "#home";
-        return;
-      }
-
-      var mName = name || email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, function(c){ return c.toUpperCase(); });
-      var mTitle = (authMode === "signup" && document.getElementById("signup-title").value.trim()) || "Industry Mentor, Jordan & GCC Partner";
-      var mLoc = (authMode === "signup" && document.getElementById("signup-location").value.trim()) || "Amman, Jordan";
-      var mSkillsRaw = authMode === "signup" ? document.getElementById("signup-skills").value.trim() : "";
-      var mSkills = mSkillsRaw ? mSkillsRaw.split(",").map(function(x){ return x.trim(); }).filter(Boolean) : ["Career Coaching", "Portfolio Review"];
-      var mBio = (authMode === "signup" && document.getElementById("signup-bio").value.trim()) || "Industry practitioner mentoring university graduates into Jordan & GCC roles.";
-
-      var newMentor = {
-        id: "m_" + Date.now(),
-        name: mName,
-        email: email,
-        pass: pass,
-        title: mTitle,
-        location: mLoc,
-        price: "15 JOD",
-        skills: mSkills,
-        description: mBio,
-        avatar: makePortrait({bg:"#EBF0FA",coat:"#163166",accent:"#E62332",skin:"#E5B494",hair:"#222834",glasses:true})
-      };
-      DB.mentors.unshift(newMentor);
-      DB.miniTasks.unshift({
-        id: "mt_" + Date.now(),
-        mentorId: newMentor.id,
-        title: "Starter Portfolio Review (" + (mSkills[0] || "Industry Readiness") + ")",
-        skill: mSkills[0] || "Portfolio Review",
-        requiresCourseId: null,
-        brief: "Submit a short project brief or CV highlight to start your mentorship with " + newMentor.name + "."
-      });
-      DB.session = { role: "mentor", userId: newMentor.id };
-      DB.loginLog.unshift({ action: authMode === "signup" ? "Sign Up" : "Temp Login (Added)", role: "mentor", name: newMentor.name, email: newMentor.email, time: nowTime });
-      setHeroView(true);
-      saveDB(DB);
-      addNotification("New mentor added to dummy data: " + newMentor.name);
-      toast("Added " + newMentor.name + " to dummy mentors & logged in!");
-      this.reset();
-      document.getElementById("auth-pass").value = "1234";
-      location.hash = "#home";
+      addNotification("New student registered: " + newStudent.name);
+      completeAuthSession(this, "student", newStudent, "Sign Up", "Account created! Welcome, " + newStudent.name + "!");
+      return;
     }
+
+    var mTitle = document.getElementById("signup-title").value.trim();
+    var mLoc = document.getElementById("signup-location").value.trim();
+    var mSkills = document.getElementById("signup-skills").value.trim().split(",").map(function(x){ return x.trim(); }).filter(Boolean);
+    var mBio = document.getElementById("signup-bio").value.trim();
+    if(!mTitle || !mLoc || mSkills.length === 0 || !mBio){
+      failAuth("Please fill in your job title, location, target skills, and mentor description.");
+      return;
+    }
+
+    var newMentor = {
+      id: "m_" + Date.now(),
+      name: name,
+      email: email,
+      pass: pass,
+      title: mTitle,
+      location: mLoc,
+      price: "15 JOD",
+      skills: mSkills,
+      description: mBio,
+      avatar: makePortrait({bg:"#EBF0FA",coat:"#163166",accent:"#E62332",skin:"#E5B494",hair:"#222834",glasses:true})
+    };
+    DB.mentors.unshift(newMentor);
+    DB.miniTasks.unshift({
+      id: "mt_" + Date.now(),
+      mentorId: newMentor.id,
+      title: "Starter Portfolio Review (" + mSkills[0] + ")",
+      skill: mSkills[0],
+      requiresCourseId: null,
+      brief: "Submit a short project brief or CV highlight to start your mentorship with " + newMentor.name + "."
+    });
+    addNotification("New mentor registered: " + newMentor.name);
+    completeAuthSession(this, "mentor", newMentor, "Sign Up", "Mentor account created! Welcome, " + newMentor.name + "!");
   });
 
   document.getElementById("reset-demo-btn").addEventListener("click", function(){
@@ -2300,7 +2291,7 @@ footer{flex-shrink:0}
     saveDB(DB);
     renderHeader();
     renderLoginScreen();
-    toast("Dummy data reset to defaults.");
+    toast("Demo data reset to defaults.");
   });
 
   // Mentor Page actions

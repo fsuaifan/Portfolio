@@ -9,7 +9,7 @@
   color-scheme:light;box-sizing:border-box;
   --red:#D62839;--red-deep:#A61D2B;--navy:#163166;--royal:#214793;--text:#2D3748;--gray:#EEF2F7;--surface:#F7F9FC;--white:#FFFFFF;
   --border:#DCE3F0;--ok:#157347;--ok-bg:#E7F5EE;--warn:#B45309;--warn-bg:#FEF3C7;
-  --font:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  --font:system-ui,-apple-system,"Segoe UI","Noto Sans Arabic",Tahoma,Arial,sans-serif;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
@@ -22,7 +22,7 @@ a{color:var(--royal)}
 header{background:var(--navy);color:var(--white);padding-top:env(safe-area-inset-top,0px);position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(22,49,102,.18)}
 .topbar{display:grid;grid-template-columns:120px 1fr auto;align-items:center}
 .topbar>*{padding:12px 10px;display:flex;align-items:center}
-.topbar>*:last-child{border-right:0;justify-content:flex-end;gap:10px;position:relative}
+.topbar>*:last-child{border-inline-end:0;justify-content:flex-end;gap:10px;position:relative}
 .topbar nav{flex-wrap:wrap;gap:4px 4px}
 .topbar nav a{color:var(--white);text-decoration:none;padding:6px 10px;border-bottom:3px solid transparent;font-size:.95rem;white-space:nowrap}
 .topbar nav a:hover{border-bottom-color:var(--red-deep)}
@@ -35,10 +35,10 @@ header{background:var(--navy);color:var(--white);padding-top:env(safe-area-inset
 .user-chip img{width:28px;height:28px;border-radius:50%;object-fit:cover;background:var(--white)}
 .role-pill{font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;padding:2px 7px;border-radius:999px;background:var(--red);color:var(--white);font-weight:700}
 .role-pill.student{background:var(--royal)}
-.notif-pop{position:absolute;top:calc(100% + 6px);right:0;width:300px;max-width:90vw;background:var(--white);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 30px rgba(22,49,102,.2);padding:12px;z-index:60;text-align:left}
+.notif-pop{position:absolute;top:calc(100% + 6px);inset-inline-end:0;width:300px;max-width:90vw;background:var(--white);color:var(--text);border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 30px rgba(22,49,102,.2);padding:12px;z-index:60;text-align:start}
 .notif-pop h4{margin:0 0 8px;color:var(--navy);font-size:.95rem}
 .notif-pop ul{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto}
-.notif-pop li{font-size:.84rem;padding:7px 8px;border-radius:6px;background:var(--gray);margin-bottom:6px;border-left:3px solid var(--red)}
+.notif-pop li{font-size:.84rem;padding:7px 8px;border-radius:6px;background:var(--gray);margin-bottom:6px;border-inline-start:3px solid var(--red)}
 a:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 /* screens */
 .screen{display:none;padding:28px 0 56px}
@@ -60,7 +60,7 @@ body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0 24px}
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:16px 0 24px}
 .card{background:var(--gray);border-radius:10px;padding:16px;min-height:110px;display:flex;flex-direction:column;justify-content:space-between}
-.card.tall{min-height:240px;background:var(--white);border:1px solid var(--border);border-left:4px solid var(--royal);box-shadow:0 3px 12px rgba(22,49,102,.05)}
+.card.tall{min-height:240px;background:var(--white);border:1px solid var(--border);border-inline-start:4px solid var(--royal);box-shadow:0 3px 12px rgba(22,49,102,.05)}
 .card strong{color:var(--navy)}
 .mentor-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
 .mentor-img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--royal);background:var(--gray);flex:none}
@@ -85,8 +85,8 @@ body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none
 .btn:disabled{opacity:.65;cursor:default}
 .panel{background:var(--gray);border-radius:10px;padding:20px;margin-bottom:16px}
 .panel.white{background:var(--white);border:1px solid var(--border)}
-.panel.accent-navy{border-top:4px solid var(--navy);background:var(--white);border-left:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
-.panel.accent-red{border-top:4px solid var(--red);background:var(--white);border-left:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.panel.accent-navy{border-top:4px solid var(--navy);background:var(--white);border-inline-start:1px solid var(--border);border-inline-end:1px solid var(--border);border-bottom:1px solid var(--border)}
+.panel.accent-red{border-top:4px solid var(--red);background:var(--white);border-inline-start:1px solid var(--border);border-inline-end:1px solid var(--border);border-bottom:1px solid var(--border)}
 label{display:block;font-weight:600;margin:12px 0 6px;color:var(--navy);font-size:.92rem}
 select,input[type=file],input[type=text],input[type=email],input[type=password],input[type=url],textarea{width:100%;padding:10px 12px;border:1px solid var(--royal);border-radius:8px;background:var(--white);color:var(--text);font:inherit}
 textarea{min-height:82px;resize:vertical}
@@ -96,14 +96,14 @@ textarea{min-height:82px;resize:vertical}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 ul.list{list-style:none;padding:0;margin:0}
 ul.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap}
-ul.list.have li{border-left:4px solid var(--royal)}
-ul.list.miss li{border-left:4px solid var(--warn)}
+ul.list.have li{border-inline-start:4px solid var(--royal)}
+ul.list.miss li{border-inline-start:4px solid var(--warn)}
 .have .m{color:var(--royal);font-weight:700}
 .miss .m{color:var(--warn);font-weight:700}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .avatar{flex:none;width:56px;height:56px;border-radius:50%;background:var(--navy);color:var(--white);display:grid;place-items:center;font-weight:700;font-size:1rem}
-.badge{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--royal);color:var(--royal);background:var(--white);border-radius:8px;padding:9px 13px;font-weight:600;margin:0 8px 8px 0}
+.badge{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--royal);color:var(--royal);background:var(--white);border-radius:8px;padding:9px 13px;font-weight:600;margin-block:0 8px;margin-inline:0 8px}
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
 .tab-btn{border:1.5px solid var(--royal);background:var(--white);color:var(--royal);padding:8px 16px;border-radius:8px;font:600 .92rem var(--font);cursor:pointer}
 .tab-btn.active{background:var(--navy);border-color:var(--navy);color:var(--white)}
@@ -114,13 +114,13 @@ ul.list.miss li{border-left:4px solid var(--warn)}
 .stat-box.warn{border-top-color:var(--warn)}
 .stat-num{font-size:1.5rem;font-weight:800;color:var(--navy);line-height:1.1}
 .stat-lbl{font-size:.8rem;color:#555;margin-top:4px}
-.student-card{background:var(--white);border:1px solid var(--border);border-left:4px solid var(--royal);border-radius:10px;padding:16px;margin-bottom:12px}
-.toast{position:fixed;bottom:20px;right:20px;background:var(--navy);color:var(--white);padding:12px 18px;border-radius:10px;border-left:5px solid var(--red);box-shadow:0 10px 28px rgba(0,0,0,.22);z-index:100;font-weight:600;max-width:360px;display:none}
+.student-card{background:var(--white);border:1px solid var(--border);border-inline-start:4px solid var(--royal);border-radius:10px;padding:16px;margin-bottom:12px}
+.toast{position:fixed;bottom:20px;inset-inline-end:20px;background:var(--navy);color:var(--white);padding:12px 18px;border-radius:10px;border-inline-start:5px solid var(--red);box-shadow:0 10px 28px rgba(0,0,0,.22);z-index:100;font-weight:600;max-width:360px;display:none}
 .toast.show{display:block;animation:fadeUp .2s ease}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .muted{color:#5a6475;font-size:.9rem}
 table.data-tbl{width:100%;border-collapse:collapse;font-size:.86rem;background:var(--white);border-radius:8px;overflow:hidden}
-table.data-tbl th,table.data-tbl td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left}
+table.data-tbl th,table.data-tbl td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:start}
 table.data-tbl th{background:var(--navy);color:var(--white)}
 footer{background:var(--navy);color:var(--white);padding:28px 0 calc(28px + env(safe-area-inset-bottom,0px))}
 footer a{color:var(--white)}
@@ -128,7 +128,7 @@ main.wrap{flex:1 0 auto;width:100%}
 footer{flex-shrink:0}
 @media (max-width:740px){
   .cols,.grid3,.grid2,.strip{grid-template-columns:1fr}.grid4,.stat-grid{grid-template-columns:1fr 1fr}
-  .topbar{grid-template-columns:1fr}.topbar>*{border-right:0;border-bottom:1px solid var(--royal);justify-content:center}.topbar>*:last-child{border-bottom:0;justify-content:center}
+  .topbar{grid-template-columns:1fr}.topbar>*{border-inline-end:0;border-bottom:1px solid var(--royal);justify-content:center}.topbar>*:last-child{border-bottom:0;justify-content:center}
 }
 </style>
 </head>
@@ -1229,7 +1229,7 @@ footer{flex-shrink:0}
     var list = document.getElementById("notif-list");
     btn.textContent = String(DB.notifications.length);
     if(DB.notifications.length === 0){
-      list.innerHTML = '<li style="border-left-color:var(--royal)">All caught up!</li>';
+      list.innerHTML = '<li style="border-inline-start-color:var(--royal)">All caught up!</li>';
     } else {
       list.innerHTML = DB.notifications.map(function(n){
         return '<li>'+esc(n)+'</li>';
@@ -1279,7 +1279,7 @@ footer{flex-shrink:0}
         ? '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Open Mentorship</button>'
         : '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Enroll &amp; Explore</button>');
 
-    return '<div class="card tall" style="'+(isChosen?'border-left-color:var(--ok);background:#F9FCFA':'')+'">'
+    return '<div class="card tall" style="'+(isChosen?'border-inline-start-color:var(--ok);background:#F9FCFA':'')+'">'
       + '<div>'
       + '  <div class="mentor-head">'
       + '    <img class="mentor-img" src="'+esc(m.avatar)+'" alt="'+esc(m.name)+' portrait">'
@@ -1617,7 +1617,7 @@ footer{flex-shrink:0}
 
     var stepsEl = document.getElementById("gap-roadmap-steps");
     if(r.missing.length === 0){
-      stepsEl.innerHTML = '<div class="student-card" style="border-left-color:var(--ok)">'
+      stepsEl.innerHTML = '<div class="student-card" style="border-inline-start-color:var(--ok)">'
         + '<div class="between"><div><strong style="color:var(--ok)">[★] All Target Skills Covered!</strong>'
         + '<p class="muted" style="margin:4px 0 0">Proceed to your verified profile or verify remaining baseline skills with a mentor.</p></div>'
         + '<a class="btn small secondary" href="#reward">View Verified Profile</a></div></div>';
@@ -1633,7 +1633,7 @@ footer{flex-shrink:0}
         });
         var brief = (matchTask && matchTask.brief) || SKILL_TASKS[sk] || ("Complete a practical deliverable demonstrating " + sk + ".");
 
-        return '<div class="student-card" style="border-left-color:'+(pending?'var(--royal)':'var(--warn)')+'">'
+        return '<div class="student-card" style="border-inline-start-color:'+(pending?'var(--royal)':'var(--warn)')+'">'
           + '<div class="between">'
           + '  <div><span class="tag">Step '+(idx+1)+'</span> <strong style="color:var(--navy);font-size:1.02rem">'+esc(sk)+'</strong> '
           + (pending ? '<span class="tag warn">⏳ Pending Mentor Review</span>' : '<span class="tag warn">Missing Skill</span>')
@@ -1855,7 +1855,7 @@ footer{flex-shrink:0}
             ? '<span class="tag red">🔒 Requires Course: '+esc(reqCourse.title)+'</span>'
             : '<span class="tag ok">🔓 Unlocked &middot; Completed: '+esc(reqCourse.title)+'</span>');
 
-        return '<div class="student-card" style="border-left-color:'+(locked?'var(--red)':'var(--royal)')+'">'
+        return '<div class="student-card" style="border-inline-start-color:'+(locked?'var(--red)':'var(--royal)')+'">'
           + '<div class="between">'
           + '  <div><strong style="color:var(--navy);font-size:1.02rem">'+esc(t.title)+'</strong>'
           + '  <div class="tags" style="margin:6px 0 4px"><span class="tag">Skill: '+esc(t.skill)+'</span>'+statusBadge+(verified?'<span class="tag ok">✓ Verified</span>':(pending?'<span class="tag warn">⏳ Pending Review</span>':''))+'</div></div>'

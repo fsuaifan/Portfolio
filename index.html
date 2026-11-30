@@ -1041,13 +1041,31 @@ footer{flex-shrink:0}
     var info = getTrackSkills(student.major, student.targetJob);
     var req = info.required;
     var haveSet = {};
+    var verSet = {};
     (student.haveSkills || []).forEach(function(s){ haveSet[s] = true; });
-    (student.verifiedSkills || []).forEach(function(s){ haveSet[s] = true; });
+    (student.verifiedSkills || []).forEach(function(s){
+      haveSet[s] = true;
+      verSet[s] = true;
+    });
     var haveList = req.filter(function(s){ return haveSet[s]; });
     var missList = req.filter(function(s){ return !haveSet[s]; });
-    var completedCount = Math.max((student.completedTasks || []).length, (student.verifiedSkills || []).length);
-    var pct = req.length ? Math.min(100, Math.round((completedCount / req.length) * 100)) : 0;
-    return { required: req, have: haveList, missing: missList, pct: pct, completedCount: completedCount, jobs: info.jobs };
+    var verList = req.filter(function(s){ return verSet[s]; });
+    var unverifiedHave = Math.max(0, haveList.length - verList.length);
+    var coveragePct = req.length ? Math.round((haveList.length / req.length) * 100) : 0;
+    var verifiedPct = req.length ? Math.round((verList.length / req.length) * 100) : 0;
+    var pct = req.length ? Math.min(100, Math.round(((verList.length + (unverifiedHave * 0.5)) / req.length) * 100)) : 0;
+    var completedCount = (student.completedTasks || []).length;
+    return {
+      required: req,
+      have: haveList,
+      missing: missList,
+      verified: verList,
+      coveragePct: coveragePct,
+      verifiedPct: verifiedPct,
+      pct: pct,
+      completedCount: completedCount,
+      jobs: info.jobs
+    };
   }
 
   function pickMentorForSkill(skill){
@@ -1276,7 +1294,7 @@ footer{flex-shrink:0}
     }
 
     document.getElementById("wire-job-title").textContent = st.targetJob;
-    document.getElementById("wire-match-text").textContent = "Progress track: " + r.pct + "% (" + r.completedCount + " task" + (r.completedCount===1?"":"s") + " completed)";
+    document.getElementById("wire-match-text").textContent = "Readiness: " + r.pct + "% (" + r.have.length + "/" + r.required.length + " skills covered · " + r.verified.length + " mentor-verified)";
     var wBar = document.getElementById("wire-match-bar");
     wBar.style.width = r.pct + "%";
     wBar.parentElement.setAttribute("aria-valuenow", String(r.pct));
@@ -1344,10 +1362,10 @@ footer{flex-shrink:0}
     var r = computeReadiness(st);
     document.getElementById("gap-job-title").textContent = st.targetJob;
     document.getElementById("gap-student-meta").textContent = (st.name ? st.name + " · " : "Guest Roadmap · ") + st.major;
-    document.getElementById("gap-match-text").textContent = "Progress track: " + r.pct + "% (" + r.completedCount + " task" + (r.completedCount===1?"":"s") + " completed)";
+    document.getElementById("gap-match-text").textContent = "Skill match: " + r.coveragePct + "% (" + r.have.length + "/" + r.required.length + " skills) · Readiness: " + r.pct + "% (" + r.verified.length + " mentor-verified)";
     var bar = document.getElementById("gap-match-bar");
-    bar.style.width = r.pct + "%";
-    bar.parentElement.setAttribute("aria-valuenow", String(r.pct));
+    bar.style.width = r.coveragePct + "%";
+    bar.parentElement.setAttribute("aria-valuenow", String(r.coveragePct));
 
     var verSet = {};
     (st.verifiedSkills || []).forEach(function(s){ verSet[s] = true; });
@@ -1689,7 +1707,7 @@ footer{flex-shrink:0}
       }).join("");
     }
 
-    document.getElementById("reward-readiness-text").textContent = "Updated readiness for " + st.targetJob + ": " + r.pct + "%";
+    document.getElementById("reward-readiness-text").textContent = "Career readiness for " + st.targetJob + ": " + r.pct + "% (" + r.verified.length + "/" + r.required.length + " mentor-verified)";
     var bar = document.getElementById("reward-readiness-bar");
     bar.style.width = r.pct + "%";
     bar.parentElement.setAttribute("aria-valuenow", String(r.pct));
@@ -1769,7 +1787,7 @@ footer{flex-shrink:0}
     document.getElementById("st-avatar").src = st.avatar;
     document.getElementById("st-name").textContent = st.name;
     document.getElementById("st-meta").textContent = st.email + " · " + st.major + (st.cvName ? " · CV: " + st.cvName : "");
-    document.getElementById("st-readiness-label").textContent = "Career Readiness: " + r.pct + "%";
+    document.getElementById("st-readiness-label").textContent = "Career Readiness: " + r.pct + "% (" + r.have.length + "/" + r.required.length + " skills · " + r.verified.length + " verified)";
     document.getElementById("st-target-job").textContent = "Target: " + st.targetJob;
     document.getElementById("st-readiness-bar").style.width = r.pct + "%";
 

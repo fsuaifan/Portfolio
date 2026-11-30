@@ -219,6 +219,7 @@ footer{flex-shrink:0}
     <button type="button" class="btn ghost small" id="toggle-all-mentors">See all mentors</button>
   </div>
 
+  <div id="home-mentor-filters"></div>
   <div class="grid3" id="home-mentors-grid"></div>
 </section>
 
@@ -475,8 +476,9 @@ footer{flex-shrink:0}
     <div class="panel white">
       <div class="between">
         <h3 style="margin:0">Industry Mentorships</h3>
-        <span class="muted">Click Start Mentorship to view each mentor’s courses &amp; mini-tasks</span>
+        <span class="muted">Click Enroll &amp; Explore to view each mentor’s courses &amp; mini-tasks</span>
       </div>
+      <div id="st-mentor-filters" style="margin-top:10px"></div>
       <div class="grid3" id="st-mentors-grid" style="margin-bottom:0"></div>
     </div>
   </div>
@@ -1012,6 +1014,7 @@ footer{flex-shrink:0}
 
   var DB = loadDB();
   var showAllMentors = false;
+  var mentorFilters = {};
   var authRole = "student";
   var authMode = "login";
   var toastTimer = null;
@@ -1266,6 +1269,141 @@ footer{flex-shrink:0}
     st.tracker.unshift("Submitted (Pending): " + ((taskObj && taskObj.title) || skill));
   }
 
+  function getMajorSkillsSet(major){
+    var set = {};
+    var m = TRACKS[major];
+    if(!m) return set;
+    (m.baseline || []).forEach(function(s){ set[s.toLowerCase()] = true; });
+    Object.keys(m.jobs || {}).forEach(function(j){
+      (m.jobs[j].required || []).forEach(function(s){ set[s.toLowerCase()] = true; });
+    });
+    return set;
+  }
+
+  function parseMentorPrice(priceStr){
+    var m = String(priceStr || "").match(/[\d.]+/);
+    return m ? parseFloat(m[0]) : 0;
+  }
+
+  function filterMentorsList(f){
+    var q = (f.q || "").trim().toLowerCase();
+    var majorSet = f.major ? getMajorSkillsSet(f.major) : null;
+    var skillQ = (f.skill || "").toLowerCase();
+    var locQ = (f.location || "").toLowerCase();
+    var maxP = f.maxPrice ? parseFloat(f.maxPrice) : 0;
+
+    return DB.mentors.filter(function(m){
+      if(q){
+        var hay = (m.name + " " + m.title + " " + m.location + " " + m.description + " " + (m.skills || []).join(" ")).toLowerCase();
+        if(hay.indexOf(q) < 0) return false;
+      }
+      if(majorSet){
+        var matchesMajor = (m.skills || []).some(function(sk){ return !!majorSet[sk.toLowerCase()]; });
+        if(!matchesMajor) return false;
+      }
+      if(skillQ){
+        var hasSkill = (m.skills || []).some(function(sk){ return sk.toLowerCase() === skillQ; });
+        if(!hasSkill) return false;
+      }
+      if(locQ && String(m.location || "").toLowerCase().indexOf(locQ) < 0) return false;
+      if(maxP && parseMentorPrice(m.price) > maxP) return false;
+      return true;
+    });
+  }
+
+  function renderMentorDirectory(prefix, filterHostId, gridId, maxCards){
+    var host = document.getElementById(filterHostId);
+    var grid = document.getElementById(gridId);
+    if(!host || !grid) return;
+    host._maxCards = maxCards;
+
+    if(!mentorFilters[prefix]){
+      mentorFilters[prefix] = { q: "", major: "", skill: "", location: "", maxPrice: "" };
+    }
+    var f = mentorFilters[prefix];
+
+    var allSkillsMap = {};
+    DB.mentors.forEach(function(m){
+      (m.skills || []).forEach(function(sk){ allSkillsMap[sk] = true; });
+    });
+    var allSkills = Object.keys(allSkillsMap).sort();
+
+    var locMap = {};
+    DB.mentors.forEach(function(m){
+      String(m.location || "").split(/[\/,]+/).forEach(function(part){
+        var clean = part.trim();
+        if(clean && clean !== "Jordan" && clean !== "UAE" && clean !== "KSA") locMap[clean] = true;
+      });
+    });
+    var locations = Object.keys(locMap).sort();
+
+    if(!host.dataset.bound){
+      host.innerHTML =
+        '<div class="panel" style="padding:12px;margin:12px 0 8px">'
+        + '<div class="row" style="gap:8px">'
+        + '  <input type="text" class="mf-q" placeholder="Search mentor name, title, or skill..." aria-label="Search mentors" style="flex:2;min-width:180px">'
+        + '  <select class="mf-major" aria-label="Filter by major" style="flex:1;min-width:150px"></select>'
+        + '  <select class="mf-skill" aria-label="Filter by skill" style="flex:1;min-width:150px"></select>'
+        + '  <select class="mf-loc" aria-label="Filter by location" style="flex:1;min-width:130px"></select>'
+        + '  <select class="mf-price" aria-label="Filter by max price" style="flex:1;min-width:130px">'
+        + '    <option value="">Any Price</option>'
+        + '    <option value="12">Up to 12 JOD</option>'
+        + '    <option value="15">Up to 15 JOD</option>'
+        + '    <option value="18">Up to 18 JOD</option>'
+        + '    <option value="25">Up to 25 JOD</option>'
+        + '  </select>'
+        + '  <button type="button" class="btn small ghost mf-clear">Clear</button>'
+        + '</div>'
+        + '<div class="muted mf-count" style="font-size:.82rem;margin-top:8px"></div>'
+        + '</div>';
+      host.dataset.bound = "1";
+
+      var rerender = function(){ renderMentorDirectory(prefix, filterHostId, gridId, host._maxCards); };
+      host.querySelector(".mf-q").addEventListener("input", function(){ f.q = this.value; rerender(); });
+      host.querySelector(".mf-major").addEventListener("change", function(){ f.major = this.value; rerender(); });
+      host.querySelector(".mf-skill").addEventListener("change", function(){ f.skill = this.value; rerender(); });
+      host.querySelector(".mf-loc").addEventListener("change", function(){ f.location = this.value; rerender(); });
+      host.querySelector(".mf-price").addEventListener("change", function(){ f.maxPrice = this.value; rerender(); });
+      host.querySelector(".mf-clear").addEventListener("click", function(){
+        f.q = ""; f.major = ""; f.skill = ""; f.location = ""; f.maxPrice = "";
+        rerender();
+      });
+    }
+
+    var mSel = host.querySelector(".mf-major");
+    mSel.innerHTML = '<option value="">All Majors</option>' + Object.keys(TRACKS).map(function(mj){
+      return '<option value="'+esc(mj)+'"'+(f.major===mj?' selected':'')+'>'+esc(mj)+'</option>';
+    }).join("");
+
+    var sSel = host.querySelector(".mf-skill");
+    sSel.innerHTML = '<option value="">All Skills</option>' + allSkills.map(function(sk){
+      return '<option value="'+esc(sk)+'"'+(f.skill===sk?' selected':'')+'>'+esc(sk)+'</option>';
+    }).join("");
+
+    var lSel = host.querySelector(".mf-loc");
+    lSel.innerHTML = '<option value="">All Locations</option>' + locations.map(function(loc){
+      return '<option value="'+esc(loc)+'"'+(f.location===loc?' selected':'')+'>'+esc(loc)+'</option>';
+    }).join("");
+
+    host.querySelector(".mf-q").value = f.q;
+    host.querySelector(".mf-price").value = f.maxPrice;
+
+    var hasFilter = !!(f.q.trim() || f.major || f.skill || f.location || f.maxPrice);
+    var matched = filterMentorsList(f);
+    var visible = (!hasFilter && maxCards) ? matched.slice(0, maxCards) : matched;
+
+    host.querySelector(".mf-count").textContent = hasFilter
+      ? ("Showing " + matched.length + " of " + DB.mentors.length + " mentors matching filters")
+      : ("Showing " + visible.length + " of " + DB.mentors.length + " mentors");
+
+    if(visible.length === 0){
+      grid.innerHTML = '<div class="panel" style="grid-column:1/-1"><p class="muted" style="margin:0">No mentors match your filters. Click Clear to view all mentors.</p></div>';
+    } else {
+      grid.innerHTML = visible.map(function(m){ return renderMentorCardHTML(m); }).join("");
+      bindMentorCardButtons(grid);
+    }
+  }
+
   function renderHome(){
     var heroStart = document.getElementById("hero-start-btn");
     var heroBtn = document.getElementById("hero-login-btn");
@@ -1294,10 +1432,7 @@ footer{flex-shrink:0}
       howBtn.href = "#input";
     }
 
-    var mentorsGrid = document.getElementById("home-mentors-grid");
-    var list = showAllMentors ? DB.mentors : DB.mentors.slice(0, 3);
-    mentorsGrid.innerHTML = list.map(function(m){ return renderMentorCardHTML(m); }).join("");
-    bindMentorCardButtons(mentorsGrid);
+    renderMentorDirectory("home", "home-mentor-filters", "home-mentors-grid", showAllMentors ? 0 : 3);
 
     var moreBtn = document.getElementById("toggle-all-mentors");
     moreBtn.textContent = showAllMentors ? "Show top 3 mentors" : ("See all mentors (" + DB.mentors.length + ")");
@@ -1914,9 +2049,7 @@ footer{flex-shrink:0}
         : '<li><span class="muted">Your enrolled mentors have not posted tips yet.</span></li>';
     }
 
-    var mg = document.getElementById("st-mentors-grid");
-    mg.innerHTML = DB.mentors.map(function(m){ return renderMentorCardHTML(m); }).join("");
-    bindMentorCardButtons(mg);
+    renderMentorDirectory("student", "st-mentor-filters", "st-mentors-grid", 0);
   }
 
   function renderMentorPage(){

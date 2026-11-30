@@ -48,13 +48,14 @@ body::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none
 .hero h1{font-size:clamp(2rem,6vw,3.1rem)}
 .hero p{max-width:60ch;margin:0 auto 1.2em}
 .hero-img{display:block;max-width:100%;max-height:420px;height:auto;margin:24px auto 0;object-fit:contain}
-.quick{margin-top:24px}
-.debugbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 0 12px;flex-wrap:wrap}
-.dbg{background:var(--text);color:var(--white);font:700 .7rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;padding:3px 7px;border-radius:4px}
-.strip{display:flex;justify-content:space-around;flex-wrap:wrap;gap:12px;padding:20px 0;border-bottom:1px solid var(--gray)}
-.strip a{text-decoration:none;color:var(--royal);text-align:center;font-weight:600;font-size:.9rem}
-.strip .ic{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 6px;border-radius:50%;background:var(--royal);color:var(--white);font-size:.75rem;font-weight:700}
-.strip a:hover .ic{background:var(--navy)}
+.how-it-works{margin:24px 0 8px;background:var(--white);border:1px solid var(--border);border-radius:12px;padding:20px}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:12px 0 4px}
+.strip .step-box{text-align:center;text-decoration:none;color:var(--text);padding:10px 8px;border-radius:10px;background:var(--gray);display:block}
+.strip .step-box:hover{background:#EBF0FA}
+.strip .ic{display:grid;place-items:center;width:40px;height:40px;margin:0 auto 8px;border-radius:50%;background:var(--royal);color:var(--white);font-size:.85rem;font-weight:700}
+.strip .step-box:hover .ic{background:var(--navy)}
+.strip strong{display:block;color:var(--navy);font-size:.9rem;margin-bottom:2px}
+.strip span{font-size:.8rem;color:#5a6475;line-height:1.35;display:block}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0 28px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0 24px}
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:16px 0 24px}
@@ -122,7 +123,7 @@ footer a{color:var(--white)}
 main.wrap{flex:1 0 auto;width:100%}
 footer{flex-shrink:0}
 @media (max-width:740px){
-  .cols,.grid3,.grid2{grid-template-columns:1fr}.grid4,.stat-grid{grid-template-columns:1fr 1fr}
+  .cols,.grid3,.grid2,.strip{grid-template-columns:1fr}.grid4,.stat-grid{grid-template-columns:1fr 1fr}
   .topbar{grid-template-columns:1fr}.topbar>*{border-right:0;border-bottom:1px solid var(--royal);justify-content:center}.topbar>*:last-child{border-bottom:0;justify-content:center}
 }
 </style>
@@ -163,45 +164,51 @@ footer{flex-shrink:0}
 
 <!-- Screen 1: Home -->
 <section class="screen" id="screen-home">
-  <div class="debugbar">
-    <div class="row">
-      <span class="dbg">LIVE DEMO</span>
-      <span class="muted" id="home-session-banner">Viewing as Guest &middot; Sign in as Student or Mentor to unlock personalized pages</span>
+  <div class="hero">
+    <h1>FROM UNIVERSITY TO INDUSTRY</h1>
+    <p>Don’t just search for jobs. Build and verify the exact skills employers in Jordan and the GCC are looking for.</p>
+    <div class="row" style="justify-content:center">
+      <a class="btn" href="#input" id="hero-start-btn">Start Your Free Career Plan</a>
+      <a class="btn secondary" href="#login" id="hero-login-btn">Login / Sign Up (Student or Mentor)</a>
     </div>
-    <button type="button" class="btn secondary small" id="toggle-view" aria-pressed="false">Switch to hero text view</button>
+    <img class="hero-img" src="Gemini_Generated_Image_3yenss3yenss3yen-Photoroom.png" alt="Student looking at a career roadmap" width="2400" height="1340">
   </div>
 
-  <div id="view-hook">
-    <div class="hero">
-      <h1>FROM UNIVERSITY TO INDUSTRY</h1>
-      <p>Don’t just search for jobs. Build the exact skills employers in Jordan and the GCC are looking for.</p>
-      <div class="row" style="justify-content:center">
-        <a class="btn" href="#input">Start Your Free Career Plan</a>
-        <a class="btn secondary" href="#login" id="hero-login-btn">Login / Sign Up (Student or Mentor)</a>
+  <div class="how-it-works">
+    <div class="between" style="margin-bottom:6px">
+      <div>
+        <h2 style="margin-bottom:2px;font-size:1.25rem">How Mesharah Works</h2>
+        <p class="muted" style="margin:0">Five guided steps from your university major to mentor-verified job readiness.</p>
       </div>
-      <img class="hero-img" src="Gemini_Generated_Image_3yenss3yenss3yen-Photoroom.png" alt="Student looking at a career roadmap" width="2400" height="1340">
+      <a class="btn ghost small" href="#input" id="how-cta-btn">Begin Step 1 &rarr;</a>
     </div>
-  </div>
-
-  <div id="view-wire" hidden>
-    <div class="hero">
-      <h1>FROM UNIVERSITY TO INDUSTRY</h1>
-      <p>Don’t just search for jobs. Build the exact skills employers in Jordan and the GCC are looking for.</p>
-      <div class="row" style="justify-content:center;margin-top:12px" id="wire-actions">
-        <a class="btn small" href="#mentorship">Start Mentorship Tasks</a>
-        <a class="btn small secondary" href="#student" id="wire-dashboard-btn" hidden>Open My Dashboard</a>
-      </div>
+    <div class="strip">
+      <a class="step-box" href="#input">
+        <div class="ic">1</div>
+        <strong>Onboarding</strong>
+        <span>Pick major, target role &amp; upload CV</span>
+      </a>
+      <a class="step-box" href="#gap">
+        <div class="ic">2</div>
+        <strong>Skill Gap</strong>
+        <span>See matched &amp; missing job skills</span>
+      </a>
+      <a class="step-box" href="#mentorship">
+        <div class="ic">3</div>
+        <strong>Mentor &amp; Courses</strong>
+        <span>Learn from Jordan &amp; GCC leads</span>
+      </a>
+      <a class="step-box" href="#task">
+        <div class="ic">4</div>
+        <strong>Mini-Tasks</strong>
+        <span>Submit practical industry work</span>
+      </a>
+      <a class="step-box" href="#reward">
+        <div class="ic">5</div>
+        <strong>Verified Profile</strong>
+        <span>Earn badges &amp; apply to roles</span>
+      </a>
     </div>
-    <div class="quick">
-      <h2 id="wire-job-title">Mechanical Maintenance Engineer</h2>
-      <div class="panel">
-        <p><strong id="wire-match-text">Progress track: 0% (0 tasks completed)</strong></p>
-        <div class="bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"><span id="wire-match-bar" style="width:0%"></span></div>
-        <p style="margin:14px 0 0"><a href="#gap">See your full skill gap</a> &middot; <a href="#mentorship">Mark a mini-task completed</a></p>
-      </div>
-    </div>
-    <h2 class="center" style="font-size:1.1rem;margin-top:24px">Task Progress Tracker</h2>
-    <div class="grid4" id="wire-tracker"></div>
   </div>
 
   <div class="between" style="margin-top:28px">
@@ -212,31 +219,8 @@ footer{flex-shrink:0}
     <button type="button" class="btn ghost small" id="toggle-all-mentors">See all mentors</button>
   </div>
 
+  <div id="home-mentor-filters"></div>
   <div class="grid3" id="home-mentors-grid"></div>
-
-  <div class="panel accent-navy" style="margin-top:12px" id="home-courses-tips-panel">
-    <div class="between">
-      <div>
-        <h3 style="margin-bottom:4px">Mentor Courses &amp; Tips</h3>
-        <p class="muted" style="margin:0" id="home-ct-subtitle">Only appears after you choose your mentor</p>
-      </div>
-      <div class="row">
-        <button type="button" class="btn ghost small" id="home-leave-mentor-btn" hidden>Leave Chosen Mentor</button>
-        <a class="btn secondary small" href="#login" id="home-role-cta">Sign in to Contribute or Save</a>
-      </div>
-    </div>
-    <p id="home-ct-locked" class="muted" style="margin:12px 0 0">Choose <strong>one mentor</strong> above to reveal their recommended courses and tips.</p>
-    <div class="cols" style="margin-top:14px" id="home-courses-tips-cols" hidden>
-      <div>
-        <strong style="color:var(--navy)">Recommended Course Links</strong>
-        <ul class="list" id="home-courses-preview" style="margin-top:8px"></ul>
-      </div>
-      <div>
-        <strong style="color:var(--navy)">Mentor Tips</strong>
-        <ul class="list" id="home-tips-preview" style="margin-top:8px"></ul>
-      </div>
-    </div>
-  </div>
 </section>
 
 <!-- Screen 2: Input -->
@@ -280,15 +264,36 @@ footer{flex-shrink:0}
     <p><strong id="gap-match-text">You are 50% a match for this role</strong></p>
     <div class="bar" role="progressbar" aria-valuenow="50" aria-valuemin="0" aria-valuemax="100"><span id="gap-match-bar" style="width:50%"></span></div>
   </div>
-  <div class="cols">
-    <div class="panel">
-      <h3>What you have</h3>
-      <ul class="list have" id="gap-have-list"></ul>
+
+  <div class="panel accent-navy">
+    <div class="between" style="margin-bottom:8px">
+      <div>
+        <h3 style="margin:0">Phase 1: Foundations You Already Have</h3>
+        <p class="muted" style="margin:2px 0 0">Baseline, CV-matched, and mentor-verified skills for this role.</p>
+      </div>
     </div>
-    <div class="panel">
-      <h3>What you are missing</h3>
-      <ul class="list miss" id="gap-miss-list"></ul>
+    <ul class="list have" id="gap-have-list"></ul>
+  </div>
+
+  <div class="panel accent-red">
+    <div class="between" style="margin-bottom:8px">
+      <div>
+        <h3 style="margin:0">Phase 2: Step-by-Step Skill Gap Roadmap</h3>
+        <p class="muted" style="margin:2px 0 0">Complete each milestone in order with a mentor, recommended course, and practical mini-task.</p>
+      </div>
     </div>
+    <div id="gap-roadmap-steps"></div>
+  </div>
+
+  <div class="panel white">
+    <div class="between" style="margin-bottom:8px">
+      <div>
+        <h3 style="margin:0">Phase 3: Target Jordan &amp; GCC Roles</h3>
+        <p class="muted" style="margin:2px 0 0">Verify your milestones to unlock verified applications for these matching roles.</p>
+      </div>
+      <a class="btn small secondary" href="#reward" id="gap-reward-btn">View Verified Profile</a>
+    </div>
+    <ul class="list" id="gap-target-roles"></ul>
   </div>
 </section>
 
@@ -393,6 +398,8 @@ footer{flex-shrink:0}
         <input type="text" id="signup-title" placeholder="e.g. Senior Civil Engineer, Dar Al-Handasah">
         <label for="signup-location">Location</label>
         <input type="text" id="signup-location" placeholder="e.g. Amman, Jordan / Dubai, UAE">
+        <label for="signup-price">15-Min Review Price</label>
+        <input type="text" id="signup-price" placeholder="e.g. 15 JOD">
         <label for="signup-skills">Target Skills (comma-separated)</label>
         <input type="text" id="signup-skills" placeholder="e.g. Structural Analysis, Revit, Project Management">
         <label for="signup-bio">Short Mentor Description</label>
@@ -445,35 +452,64 @@ footer{flex-shrink:0}
       </div>
     </div>
 
-    <div class="stat-grid">
-      <div class="stat-box"><div class="stat-num" id="st-stat-have">0</div><div class="stat-lbl">Skills You Have</div></div>
-      <div class="stat-box red"><div class="stat-num" id="st-stat-miss">0</div><div class="stat-lbl">Gaps Remaining</div></div>
-      <div class="stat-box"><div class="stat-num" id="st-stat-verified">0</div><div class="stat-lbl">Verified Badges</div></div>
-      <div class="stat-box red"><div class="stat-num" id="st-stat-applied">0</div><div class="stat-lbl">Applied Jobs</div></div>
+    <div class="tabs" role="tablist" aria-label="Student dashboard sections" style="margin:16px 0">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" id="st-tab-workspace" data-st-tab="workspace">Learning Workspace</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="st-tab-profile" data-st-tab="profile">My Profile &amp; Portfolio</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" id="st-tab-mentors" data-st-tab="mentors">Browse Mentors</button>
     </div>
 
-    <div class="cols">
-      <div class="panel white">
-        <h3>My Missing Skills &amp; Submissions</h3>
-        <ul class="list miss" id="st-missing-list"></ul>
-        <h3 style="margin-top:16px">Task Submissions &amp; Feedback</h3>
-        <ul class="list" id="st-submissions-list"></ul>
-      </div>
+    <div id="st-pane-workspace">
+      <div class="cols">
+        <div class="panel white">
+          <h3>My Missing Skills</h3>
+          <ul class="list miss" id="st-missing-list"></ul>
+          <h3 style="margin-top:16px">Task Submissions &amp; Feedback</h3>
+          <ul class="list" id="st-submissions-list"></ul>
+        </div>
 
-      <div class="panel white">
-        <h3>Recommended Courses from Mentors</h3>
-        <ul class="list" id="st-courses-list"></ul>
-        <h3 style="margin-top:16px">Latest Mentor Tips</h3>
-        <ul class="list" id="st-tips-list"></ul>
+        <div class="panel white">
+          <h3>Recommended Courses from Mentors</h3>
+          <ul class="list" id="st-courses-list"></ul>
+          <h3 style="margin-top:16px">Latest Mentor Tips</h3>
+          <ul class="list" id="st-tips-list"></ul>
+        </div>
       </div>
     </div>
 
-    <div class="panel white">
-      <div class="between">
-        <h3 style="margin:0">Industry Mentorships</h3>
-        <span class="muted">Click Start Mentorship to view each mentor’s courses &amp; mini-tasks</span>
+    <div id="st-pane-profile" hidden>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num" id="st-stat-have">0</div><div class="stat-lbl">Skills You Have</div></div>
+        <div class="stat-box red"><div class="stat-num" id="st-stat-miss">0</div><div class="stat-lbl">Gaps Remaining</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-stat-verified">0</div><div class="stat-lbl">Verified Badges</div></div>
+        <div class="stat-box red"><div class="stat-num" id="st-stat-applied">0</div><div class="stat-lbl">Applied Jobs</div></div>
       </div>
-      <div class="grid3" id="st-mentors-grid" style="margin-bottom:0"></div>
+
+      <div class="cols">
+        <div class="panel white">
+          <h3>Verified Badges &amp; Skills</h3>
+          <div id="st-profile-badges" style="margin-bottom:14px"></div>
+          <h3>Covered Skills (Baseline &amp; CV)</h3>
+          <div class="tags" id="st-profile-skills"></div>
+        </div>
+        <div class="panel white">
+          <div class="between" style="margin-bottom:8px">
+            <h3 style="margin:0">Applied Jobs</h3>
+            <a class="btn small ghost" href="#reward">Explore Matching Jobs</a>
+          </div>
+          <ul class="list" id="st-profile-jobs"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div id="st-pane-mentors" hidden>
+      <div class="panel white">
+        <div class="between">
+          <h3 style="margin:0">Industry Mentorships</h3>
+          <span class="muted">Click Enroll &amp; Explore to view each mentor’s courses &amp; mini-tasks</span>
+        </div>
+        <div id="st-mentor-filters" style="margin-top:10px"></div>
+        <div class="grid3" id="st-mentors-grid" style="margin-bottom:0"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -551,18 +587,57 @@ footer{flex-shrink:0}
           </div>
         </div>
         <div class="row">
-          <button type="button" class="btn ghost small" id="mt-edit-bio-btn">Edit Description</button>
+          <button type="button" class="btn ghost small" id="mt-edit-profile-btn">Edit Profile</button>
           <button type="button" class="btn ghost small logout-btn">Log Out</button>
         </div>
       </div>
       <p id="mt-bio" style="margin:12px 0 0"></p>
-      <div id="mt-edit-bio-box" hidden style="margin-top:12px">
-        <textarea id="mt-bio-input"></textarea>
-        <p class="row" style="margin-top:8px">
-          <button type="button" class="btn small" id="mt-save-bio-btn">Save Description</button>
-          <button type="button" class="btn ghost small" id="mt-cancel-bio-btn">Cancel</button>
+      <form id="mt-edit-profile-box" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+        <div class="cols">
+          <div>
+            <label for="mt-name-input">Full Name</label>
+            <input type="text" id="mt-name-input" required>
+          </div>
+          <div>
+            <label for="mt-price-input">15-Min Review Price</label>
+            <input type="text" id="mt-price-input" required placeholder="e.g. 15 JOD">
+          </div>
+        </div>
+        <div class="cols">
+          <div>
+            <label for="mt-title-input">Job Title &amp; Company</label>
+            <input type="text" id="mt-title-input" required>
+          </div>
+          <div>
+            <label for="mt-location-input">Location</label>
+            <input type="text" id="mt-location-input" required>
+          </div>
+        </div>
+        <label for="mt-skills-input">Target Skills (comma-separated)</label>
+        <input type="text" id="mt-skills-input" required>
+        <div class="cols">
+          <div>
+            <label for="mt-avatar-preset">Avatar Style Preset</label>
+            <select id="mt-avatar-preset">
+              <option value="">Keep current avatar</option>
+              <option value="navy-beard">Navy Suit &amp; Glasses</option>
+              <option value="royal-hijab">Royal Hijab Portrait</option>
+              <option value="royal-beard">Royal Suit Portrait</option>
+              <option value="navy-glasses">Navy Classic &amp; Glasses</option>
+            </select>
+          </div>
+          <div>
+            <label for="mt-avatar-file">Or Upload Portrait Image</label>
+            <input type="file" id="mt-avatar-file" accept="image/*">
+          </div>
+        </div>
+        <label for="mt-bio-input">Mentor Description</label>
+        <textarea id="mt-bio-input" required></textarea>
+        <p class="row" style="margin-top:10px">
+          <button type="submit" class="btn small" id="mt-save-profile-btn">Save Profile</button>
+          <button type="button" class="btn ghost small" id="mt-cancel-profile-btn">Cancel</button>
         </p>
-      </div>
+      </form>
     </div>
 
     <div class="stat-grid">
@@ -1008,6 +1083,8 @@ footer{flex-shrink:0}
 
   var DB = loadDB();
   var showAllMentors = false;
+  var mentorFilters = {};
+  var studentTab = "workspace";
   var authRole = "student";
   var authMode = "login";
   var toastTimer = null;
@@ -1243,21 +1320,6 @@ footer{flex-shrink:0}
     });
   }
 
-  function setHeroView(useWire){
-    DB.heroTextView = !!useWire;
-    var wire = document.getElementById("view-wire");
-    var hook = document.getElementById("view-hook");
-    var tbtn = document.getElementById("toggle-view");
-    if(wire && hook){
-      wire.hidden = !useWire;
-      hook.hidden = !!useWire;
-    }
-    if(tbtn){
-      tbtn.setAttribute("aria-pressed", String(!!useWire));
-      tbtn.textContent = useWire ? "Switch back to hook view" : "Switch to hero text view";
-    }
-  }
-
   function submitTaskForReview(st, taskObj, skill, mentor, submitType, note, fileName){
     st.submissions = st.submissions || [];
     st.submissions.unshift({
@@ -1277,104 +1339,173 @@ footer{flex-shrink:0}
     st.tracker.unshift("Submitted (Pending): " + ((taskObj && taskObj.title) || skill));
   }
 
-  function renderHome(){
-    var isMentorSession = DB.session.role === "mentor";
-    setHeroView(isMentorSession ? false : !!DB.heroTextView);
-    var toggleBtn = document.getElementById("toggle-view");
-    var homeCtPanel = document.getElementById("home-courses-tips-panel");
-    if(toggleBtn) toggleBtn.hidden = isMentorSession;
-    if(homeCtPanel) homeCtPanel.hidden = isMentorSession;
-    var st = getActiveStudent();
-    var r = computeReadiness(st);
+  function getMajorSkillsSet(major){
+    var set = {};
+    var m = TRACKS[major];
+    if(!m) return set;
+    (m.baseline || []).forEach(function(s){ set[s.toLowerCase()] = true; });
+    Object.keys(m.jobs || {}).forEach(function(j){
+      (m.jobs[j].required || []).forEach(function(s){ set[s.toLowerCase()] = true; });
+    });
+    return set;
+  }
 
-    var banner = document.getElementById("home-session-banner");
-    var heroBtn = document.getElementById("hero-login-btn");
-    var roleCta = document.getElementById("home-role-cta");
-    var wireDashBtn = document.getElementById("wire-dashboard-btn");
+  function parseMentorPrice(priceStr){
+    var m = String(priceStr || "").match(/[\d.]+/);
+    return m ? parseFloat(m[0]) : 0;
+  }
 
-    if(DB.session.role === "student"){
-      banner.innerHTML = 'Logged in as Student: <strong>'+esc(st.name)+'</strong> &middot; <a href="#student">Open Student Page</a> (<a href="#login" id="quick-logout-link">Switch / Logout</a>)';
-      heroBtn.textContent = "Open My Student Page";
-      heroBtn.href = "#student";
-      roleCta.textContent = "Go to Student Dashboard";
-      roleCta.href = "#student";
-      wireDashBtn.hidden = false;
-      wireDashBtn.href = "#student";
-      wireDashBtn.textContent = "Open My Student Page";
-    } else if(DB.session.role === "mentor"){
-      var mt = getActiveMentor();
-      banner.innerHTML = 'Logged in as Mentor: <strong>'+esc(mt.name)+'</strong> &middot; <a href="#mentor">Open Mentor Page</a> (<a href="#login">Switch / Logout</a>)';
-      heroBtn.textContent = "Open My Mentor Page";
-      heroBtn.href = "#mentor";
-      roleCta.textContent = "Manage Courses & Students";
-      roleCta.href = "#mentor";
-      wireDashBtn.hidden = false;
-      wireDashBtn.href = "#mentor";
-      wireDashBtn.textContent = "Open My Mentor Page";
-    } else {
-      banner.textContent = "Viewing as Guest · Sign in as Student or Mentor to unlock personalized pages";
-      heroBtn.textContent = "Login / Sign Up (Student or Mentor)";
-      heroBtn.href = "#login";
-      roleCta.textContent = "Sign in to Contribute or Save";
-      roleCta.href = "#login";
-      wireDashBtn.hidden = true;
+  function filterMentorsList(f){
+    var q = (f.q || "").trim().toLowerCase();
+    var majorSet = f.major ? getMajorSkillsSet(f.major) : null;
+    var skillQ = (f.skill || "").toLowerCase();
+    var locQ = (f.location || "").toLowerCase();
+    var maxP = f.maxPrice ? parseFloat(f.maxPrice) : 0;
+
+    return DB.mentors.filter(function(m){
+      if(q){
+        var hay = (m.name + " " + m.title + " " + m.location + " " + m.description + " " + (m.skills || []).join(" ")).toLowerCase();
+        if(hay.indexOf(q) < 0) return false;
+      }
+      if(majorSet){
+        var matchesMajor = (m.skills || []).some(function(sk){ return !!majorSet[sk.toLowerCase()]; });
+        if(!matchesMajor) return false;
+      }
+      if(skillQ){
+        var hasSkill = (m.skills || []).some(function(sk){ return sk.toLowerCase() === skillQ; });
+        if(!hasSkill) return false;
+      }
+      if(locQ && String(m.location || "").toLowerCase().indexOf(locQ) < 0) return false;
+      if(maxP && parseMentorPrice(m.price) > maxP) return false;
+      return true;
+    });
+  }
+
+  function renderMentorDirectory(prefix, filterHostId, gridId, maxCards){
+    var host = document.getElementById(filterHostId);
+    var grid = document.getElementById(gridId);
+    if(!host || !grid) return;
+    host._maxCards = maxCards;
+
+    if(!mentorFilters[prefix]){
+      mentorFilters[prefix] = { q: "", major: "", skill: "", location: "", maxPrice: "" };
+    }
+    var f = mentorFilters[prefix];
+
+    var allSkillsMap = {};
+    DB.mentors.forEach(function(m){
+      (m.skills || []).forEach(function(sk){ allSkillsMap[sk] = true; });
+    });
+    var allSkills = Object.keys(allSkillsMap).sort();
+
+    var locMap = {};
+    DB.mentors.forEach(function(m){
+      String(m.location || "").split(/[\/,]+/).forEach(function(part){
+        var clean = part.trim();
+        if(clean && clean !== "Jordan" && clean !== "UAE" && clean !== "KSA") locMap[clean] = true;
+      });
+    });
+    var locations = Object.keys(locMap).sort();
+
+    if(!host.dataset.bound){
+      host.innerHTML =
+        '<div class="panel" style="padding:12px;margin:12px 0 8px">'
+        + '<div class="row" style="gap:8px">'
+        + '  <input type="text" class="mf-q" placeholder="Search mentor name, title, or skill..." aria-label="Search mentors" style="flex:2;min-width:180px">'
+        + '  <select class="mf-major" aria-label="Filter by major" style="flex:1;min-width:150px"></select>'
+        + '  <select class="mf-skill" aria-label="Filter by skill" style="flex:1;min-width:150px"></select>'
+        + '  <select class="mf-loc" aria-label="Filter by location" style="flex:1;min-width:130px"></select>'
+        + '  <select class="mf-price" aria-label="Filter by max price" style="flex:1;min-width:130px">'
+        + '    <option value="">Any Price</option>'
+        + '    <option value="12">Up to 12 JOD</option>'
+        + '    <option value="15">Up to 15 JOD</option>'
+        + '    <option value="18">Up to 18 JOD</option>'
+        + '    <option value="25">Up to 25 JOD</option>'
+        + '  </select>'
+        + '  <button type="button" class="btn small ghost mf-clear">Clear</button>'
+        + '</div>'
+        + '<div class="muted mf-count" style="font-size:.82rem;margin-top:8px"></div>'
+        + '</div>';
+      host.dataset.bound = "1";
+
+      var rerender = function(){ renderMentorDirectory(prefix, filterHostId, gridId, host._maxCards); };
+      host.querySelector(".mf-q").addEventListener("input", function(){ f.q = this.value; rerender(); });
+      host.querySelector(".mf-major").addEventListener("change", function(){ f.major = this.value; rerender(); });
+      host.querySelector(".mf-skill").addEventListener("change", function(){ f.skill = this.value; rerender(); });
+      host.querySelector(".mf-loc").addEventListener("change", function(){ f.location = this.value; rerender(); });
+      host.querySelector(".mf-price").addEventListener("change", function(){ f.maxPrice = this.value; rerender(); });
+      host.querySelector(".mf-clear").addEventListener("click", function(){
+        f.q = ""; f.major = ""; f.skill = ""; f.location = ""; f.maxPrice = "";
+        rerender();
+      });
     }
 
-    document.getElementById("wire-job-title").textContent = st.targetJob;
-    document.getElementById("wire-match-text").textContent = "Readiness: " + r.pct + "% (" + r.have.length + "/" + r.required.length + " skills covered · " + r.verified.length + " mentor-verified)";
-    var wBar = document.getElementById("wire-match-bar");
-    wBar.style.width = r.pct + "%";
-    wBar.parentElement.setAttribute("aria-valuenow", String(r.pct));
-
-    var trackerItems = (st.tracker || []).slice(0, 4);
-    while(trackerItems.length < 4) trackerItems.push("Pending: Mark a task completed");
-    document.getElementById("wire-tracker").innerHTML = trackerItems.map(function(t){
-      return '<div class="card center" style="justify-content:center"><strong>'+esc(t)+'</strong></div>';
+    var mSel = host.querySelector(".mf-major");
+    mSel.innerHTML = '<option value="">All Majors</option>' + Object.keys(TRACKS).map(function(mj){
+      return '<option value="'+esc(mj)+'"'+(f.major===mj?' selected':'')+'>'+esc(mj)+'</option>';
     }).join("");
 
-    var mentorsGrid = document.getElementById("home-mentors-grid");
-    var list = showAllMentors ? DB.mentors : DB.mentors.slice(0, 3);
-    mentorsGrid.innerHTML = list.map(function(m){ return renderMentorCardHTML(m); }).join("");
-    bindMentorCardButtons(mentorsGrid);
+    var sSel = host.querySelector(".mf-skill");
+    sSel.innerHTML = '<option value="">All Skills</option>' + allSkills.map(function(sk){
+      return '<option value="'+esc(sk)+'"'+(f.skill===sk?' selected':'')+'>'+esc(sk)+'</option>';
+    }).join("");
+
+    var lSel = host.querySelector(".mf-loc");
+    lSel.innerHTML = '<option value="">All Locations</option>' + locations.map(function(loc){
+      return '<option value="'+esc(loc)+'"'+(f.location===loc?' selected':'')+'>'+esc(loc)+'</option>';
+    }).join("");
+
+    host.querySelector(".mf-q").value = f.q;
+    host.querySelector(".mf-price").value = f.maxPrice;
+
+    var hasFilter = !!(f.q.trim() || f.major || f.skill || f.location || f.maxPrice);
+    var matched = filterMentorsList(f);
+    var visible = (!hasFilter && maxCards) ? matched.slice(0, maxCards) : matched;
+
+    host.querySelector(".mf-count").textContent = hasFilter
+      ? ("Showing " + matched.length + " of " + DB.mentors.length + " mentors matching filters")
+      : ("Showing " + visible.length + " of " + DB.mentors.length + " mentors");
+
+    if(visible.length === 0){
+      grid.innerHTML = '<div class="panel" style="grid-column:1/-1"><p class="muted" style="margin:0">No mentors match your filters. Click Clear to view all mentors.</p></div>';
+    } else {
+      grid.innerHTML = visible.map(function(m){ return renderMentorCardHTML(m); }).join("");
+      bindMentorCardButtons(grid);
+    }
+  }
+
+  function renderHome(){
+    var heroStart = document.getElementById("hero-start-btn");
+    var heroBtn = document.getElementById("hero-login-btn");
+    var howBtn = document.getElementById("how-cta-btn");
+
+    if(DB.session.role === "student"){
+      heroStart.textContent = "Update Career Plan";
+      heroStart.href = "#input";
+      heroBtn.textContent = "Open My Student Page";
+      heroBtn.href = "#student";
+      howBtn.textContent = "View My Roadmap \u2192";
+      howBtn.href = "#gap";
+    } else if(DB.session.role === "mentor"){
+      heroStart.textContent = "Open Mentor Workspace";
+      heroStart.href = "#mentor";
+      heroBtn.textContent = "Switch Account";
+      heroBtn.href = "#login";
+      howBtn.textContent = "Open Mentor Workspace \u2192";
+      howBtn.href = "#mentor";
+    } else {
+      heroStart.textContent = "Start Your Free Career Plan";
+      heroStart.href = "#input";
+      heroBtn.textContent = "Login / Sign Up (Student or Mentor)";
+      heroBtn.href = "#login";
+      howBtn.textContent = "Begin Step 1 \u2192";
+      howBtn.href = "#input";
+    }
+
+    renderMentorDirectory("home", "home-mentor-filters", "home-mentors-grid", showAllMentors ? 0 : 3);
 
     var moreBtn = document.getElementById("toggle-all-mentors");
     moreBtn.textContent = showAllMentors ? "Show top 3 mentors" : ("See all mentors (" + DB.mentors.length + ")");
-
-    var chosenIds = getChosenMentorIds(st);
-    var chosenMentors = DB.mentors.filter(function(m){ return chosenIds.indexOf(m.id) >= 0; });
-    var ctCols = document.getElementById("home-courses-tips-cols");
-    var ctLocked = document.getElementById("home-ct-locked");
-    var ctSub = document.getElementById("home-ct-subtitle");
-    var leaveBtn = document.getElementById("home-leave-mentor-btn");
-
-    if(chosenMentors.length > 0){
-      ctLocked.hidden = true;
-      ctCols.hidden = false;
-      leaveBtn.hidden = false;
-      leaveBtn.textContent = "Leave Enrolled Mentors (" + chosenMentors.length + ")";
-      ctSub.textContent = "Showing courses & tips from " + chosenMentors.map(function(m){ return m.name; }).join(", ");
-
-      var cList = DB.courses.filter(function(c){ return chosenIds.indexOf(c.mentorId) >= 0; });
-      document.getElementById("home-courses-preview").innerHTML = cList.length
-        ? cList.map(function(c){
-            return '<li><div><strong>'+esc(c.title)+'</strong><div class="muted">'+esc(c.platform)+' &middot; '+esc(c.skill)+' &middot; '+esc(c.mentorName)+'</div></div>'
-              + '<a class="btn small secondary" href="'+esc(safeUrl(c.url))+'" target="_blank" rel="noopener">Open</a></li>';
-          }).join("")
-        : '<li><span class="muted">Your enrolled mentors have not added courses yet.</span></li>';
-
-      var tList = DB.tips.filter(function(t){ return chosenIds.indexOf(t.mentorId) >= 0; });
-      document.getElementById("home-tips-preview").innerHTML = tList.length
-        ? tList.map(function(t){
-            return '<li><div><strong>'+esc(t.title)+'</strong><div class="muted">'+esc(t.content)+'</div></div>'
-              + '<span class="tag">'+esc(t.category)+'</span></li>';
-          }).join("")
-        : '<li><span class="muted">Your enrolled mentors have not posted tips yet.</span></li>';
-    } else {
-      ctLocked.hidden = false;
-      ctCols.hidden = true;
-      leaveBtn.hidden = true;
-      ctSub.textContent = "Enroll with one or more mentors above to preview their courses and tips";
-    }
   }
 
   var SKILL_KEYWORDS = {
@@ -1471,33 +1602,71 @@ footer{flex-shrink:0}
     var cvSet = {};
     (st.cvMatchedSkills || []).forEach(function(s){ cvSet[s] = true; });
 
-    document.getElementById("gap-have-list").innerHTML = r.have.map(function(sk){
-      var badge = verSet[sk]
-        ? '<span class="tag ok">Mentor Verified</span>'
-        : (cvSet[sk] ? '<span class="tag">CV Matched</span>' : '<span class="tag">Baseline</span>');
-      return '<li><span><span class="m">[✓]</span> '+esc(sk)+'</span>'+badge+'</li>';
-    }).join("");
+    document.getElementById("gap-have-list").innerHTML = r.have.length
+      ? r.have.map(function(sk){
+          var badge = verSet[sk]
+            ? '<span class="tag ok">Mentor Verified</span>'
+            : (cvSet[sk] ? '<span class="tag">CV Matched</span>' : '<span class="tag">Baseline</span>');
+          return '<li><span><span class="m">[✓]</span> '+esc(sk)+'</span>'+badge+'</li>';
+        }).join("")
+      : '<li><span class="muted">No matching baseline or CV skills selected yet.</span></li>';
 
-    var missEl = document.getElementById("gap-miss-list");
+    var stepsEl = document.getElementById("gap-roadmap-steps");
     if(r.missing.length === 0){
-      missEl.innerHTML = '<li><span><span class="m" style="color:var(--ok)">[★]</span> All target skills covered!</span><a class="btn small secondary" href="#reward">View Verified Profile</a></li>';
+      stepsEl.innerHTML = '<div class="student-card" style="border-left-color:var(--ok)">'
+        + '<div class="between"><div><strong style="color:var(--ok)">[★] All Target Skills Covered!</strong>'
+        + '<p class="muted" style="margin:4px 0 0">Proceed to your verified profile or verify remaining baseline skills with a mentor.</p></div>'
+        + '<a class="btn small secondary" href="#reward">View Verified Profile</a></div></div>';
     } else {
-      missEl.innerHTML = r.missing.map(function(sk){
-        return '<li><span><span class="m">[!]</span> '+esc(sk)+'</span>'
-          + '<button type="button" class="btn small fill-gap-btn" data-skill="'+esc(sk)+'">Fill the Gaps</button></li>';
+      stepsEl.innerHTML = r.missing.map(function(sk, idx){
+        var mentor = pickMentorForSkill(sk);
+        var matchTask = DB.miniTasks.find(function(t){ return t.skill.toLowerCase() === sk.toLowerCase(); });
+        var matchCourse = (matchTask && matchTask.requiresCourseId
+          ? DB.courses.find(function(c){ return c.id === matchTask.requiresCourseId; })
+          : DB.courses.find(function(c){ return c.skill.toLowerCase() === sk.toLowerCase(); })) || null;
+        var pending = (st.submissions || []).some(function(sub){
+          return sub.status !== "Verified" && sub.skill.toLowerCase() === sk.toLowerCase();
+        });
+        var brief = (matchTask && matchTask.brief) || SKILL_TASKS[sk] || ("Complete a practical deliverable demonstrating " + sk + ".");
+
+        return '<div class="student-card" style="border-left-color:'+(pending?'var(--royal)':'var(--red)')+'">'
+          + '<div class="between">'
+          + '  <div><span class="tag">Step '+(idx+1)+'</span> <strong style="color:var(--navy);font-size:1.02rem">'+esc(sk)+'</strong> '
+          + (pending ? '<span class="tag red">⏳ Pending Mentor Review</span>' : '<span class="tag red">Missing Skill</span>')
+          + '  <div class="muted" style="margin-top:4px">Mentor: <strong>'+esc(mentor.name)+'</strong> ('+esc(mentor.location)+')'
+          + (matchCourse ? ' · Recommended Course: <strong>'+esc(matchCourse.title)+'</strong> ('+esc(matchCourse.platform)+')' : '')+'</div></div>'
+          + '  <div class="row">'
+          + '    <button type="button" class="btn small secondary gap-mentor-btn" data-mid="'+esc(mentor.id)+'">Mentor &amp; Course</button>'
+          + '    <button type="button" class="btn small fill-gap-btn" data-skill="'+esc(sk)+'" data-mid="'+esc(mentor.id)+'" data-tid="'+esc(matchTask ? matchTask.id : "")+'">'+(pending?'Resubmit Task':'Start Mini-Task')+'</button>'
+          + '  </div>'
+          + '</div>'
+          + '<p style="margin:8px 0 0;font-size:.9rem">'+esc(brief)+'</p>'
+          + '</div>';
       }).join("");
-      missEl.querySelectorAll(".fill-gap-btn").forEach(function(btn){
+
+      stepsEl.querySelectorAll(".gap-mentor-btn").forEach(function(btn){
         btn.addEventListener("click", function(){
-          var sk = btn.getAttribute("data-skill");
-          DB.selectedSkill = sk;
-          DB.selectedMentorId = pickMentorForSkill(sk).id;
-          var matchTask = DB.miniTasks.find(function(t){ return t.skill.toLowerCase() === sk.toLowerCase(); });
-          DB.selectedTaskId = matchTask ? matchTask.id : null;
+          DB.selectedMentorId = btn.getAttribute("data-mid");
+          saveDB(DB);
+          location.hash = "#mentorship";
+        });
+      });
+
+      stepsEl.querySelectorAll(".fill-gap-btn").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          DB.selectedSkill = btn.getAttribute("data-skill");
+          DB.selectedMentorId = btn.getAttribute("data-mid") || pickMentorForSkill(DB.selectedSkill).id;
+          DB.selectedTaskId = btn.getAttribute("data-tid") || null;
           saveDB(DB);
           location.hash = "#task";
         });
       });
     }
+
+    document.getElementById("gap-target-roles").innerHTML = r.jobs.map(function(j){
+      return '<li><span><strong>'+esc(j)+'</strong></span><span class="tag">'+r.verified.length+'/'+r.required.length+' Verified</span></li>';
+    }).join("");
+    document.getElementById("gap-reward-btn").hidden = (DB.session.role !== "student");
   }
 
   function isCourseOpened(student, courseId){
@@ -1874,6 +2043,21 @@ footer{flex-shrink:0}
     populateMajorJobSelects("signup-major", "signup-job", "Mechanical Engineering", "Mechanical Maintenance Engineer");
   }
 
+  function setStudentTab(tab){
+    studentTab = tab || "workspace";
+    var tabs = ["workspace", "profile", "mentors"];
+    tabs.forEach(function(key){
+      var btn = document.getElementById("st-tab-" + key);
+      var pane = document.getElementById("st-pane-" + key);
+      var active = key === studentTab;
+      if(btn){
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+      }
+      if(pane) pane.hidden = !active;
+    });
+  }
+
   function renderStudentPage(){
     var guard = document.getElementById("student-guard");
     var dash = document.getElementById("student-dashboard");
@@ -1950,9 +2134,28 @@ footer{flex-shrink:0}
         : '<li><span class="muted">Your enrolled mentors have not posted tips yet.</span></li>';
     }
 
-    var mg = document.getElementById("st-mentors-grid");
-    mg.innerHTML = DB.mentors.map(function(m){ return renderMentorCardHTML(m); }).join("");
-    bindMentorCardButtons(mg);
+    renderMentorDirectory("student", "st-mentor-filters", "st-mentors-grid", 0);
+
+    var verSkills = st.verifiedSkills || [];
+    document.getElementById("st-profile-badges").innerHTML = verSkills.length
+      ? verSkills.map(function(sk){ return '<span class="badge">✓ '+esc(sk)+'</span>'; }).join("")
+      : '<p class="muted" style="margin:0">No verified badges yet. Submit a mini-task in Learning Workspace to get verified.</p>';
+
+    document.getElementById("st-profile-skills").innerHTML = r.have.length
+      ? r.have.map(function(sk){
+          var isV = verSkills.indexOf(sk) >= 0;
+          return '<span class="tag '+(isV?'ok':'')+'">'+(isV?'✓ ':'')+esc(sk)+'</span>';
+        }).join("")
+      : '<span class="muted">No skills recorded yet.</span>';
+
+    var appliedList = st.appliedJobs || [];
+    document.getElementById("st-profile-jobs").innerHTML = appliedList.length
+      ? appliedList.map(function(j){
+          return '<li><span><strong>'+esc(j)+'</strong></span><span class="tag ok">✓ Applied</span></li>';
+        }).join("")
+      : '<li><span class="muted">No job applications sent yet. Visit Reward to apply with your verified profile.</span></li>';
+
+    setStudentTab(studentTab);
   }
 
   function renderMentorPage(){
@@ -1969,7 +2172,7 @@ footer{flex-shrink:0}
 
     document.getElementById("mt-avatar").src = mt.avatar;
     document.getElementById("mt-name").textContent = mt.name;
-    document.getElementById("mt-title-loc").textContent = mt.title + " · " + mt.location + " · " + mt.email;
+    document.getElementById("mt-title-loc").textContent = mt.title + " · " + mt.location + " · Review: " + (mt.price || "15 JOD") + " · " + mt.email;
     document.getElementById("mt-bio").textContent = mt.description;
     document.getElementById("mt-skills-tags").innerHTML = mt.skills.map(function(sk){
       return '<span class="tag">'+esc(sk)+'</span>';
@@ -2207,18 +2410,10 @@ footer{flex-shrink:0}
   }
 
   // Event wiring
-  document.getElementById("toggle-view").addEventListener("click", function(){
-    setHeroView(!DB.heroTextView);
-    saveDB(DB);
-  });
-
-  document.getElementById("home-leave-mentor-btn").addEventListener("click", function(){
-    var st = getActiveStudent();
-    st.chosenMentorIds = [];
-    st.chosenMentorId = null;
-    saveDB(DB);
-    toast("Cleared enrolled mentors.");
-    renderHome();
+  document.querySelectorAll("[data-st-tab]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      setStudentTab(btn.getAttribute("data-st-tab"));
+    });
   });
 
   document.getElementById("toggle-all-mentors").addEventListener("click", function(){
@@ -2487,10 +2682,11 @@ footer{flex-shrink:0}
 
     var mTitle = document.getElementById("signup-title").value.trim();
     var mLoc = document.getElementById("signup-location").value.trim();
+    var mPrice = document.getElementById("signup-price").value.trim();
     var mSkills = document.getElementById("signup-skills").value.trim().split(",").map(function(x){ return x.trim(); }).filter(Boolean);
     var mBio = document.getElementById("signup-bio").value.trim();
-    if(!mTitle || !mLoc || mSkills.length === 0 || !mBio){
-      failAuth("Please fill in your job title, location, target skills, and mentor description.");
+    if(!mTitle || !mLoc || !mPrice || mSkills.length === 0 || !mBio){
+      failAuth("Please fill in your job title, location, review price, target skills, and mentor description.");
       return;
     }
 
@@ -2501,7 +2697,7 @@ footer{flex-shrink:0}
       pass: pass,
       title: mTitle,
       location: mLoc,
-      price: "15 JOD",
+      price: mPrice,
       skills: mSkills,
       description: mBio,
       avatar: makePortrait({bg:"#EBF0FA",coat:"#163166",accent:"#E62332",skin:"#E5B494",hair:"#222834",glasses:true})
@@ -2528,26 +2724,75 @@ footer{flex-shrink:0}
   });
 
   // Mentor Page actions
-  document.getElementById("mt-edit-bio-btn").addEventListener("click", function(){
+  var AVATAR_PRESETS = {
+    "navy-beard": {bg:"#EBF0FA",coat:"#163166",accent:"#E62332",skin:"#DFAA86",hair:"#1F2530",glasses:true,beard:true},
+    "royal-hijab": {bg:"#FDEBED",coat:"#214793",accent:"#E62332",skin:"#ECC0A3",hijab:true},
+    "royal-beard": {bg:"#EBF0FA",coat:"#214793",accent:"#E62332",skin:"#E5B494",hair:"#1A1D24",beard:true},
+    "navy-glasses": {bg:"#FDEBED",coat:"#163166",accent:"#E62332",skin:"#EBC1A5",hair:"#3A231E",glasses:true}
+  };
+
+  document.getElementById("mt-edit-profile-btn").addEventListener("click", function(){
     var mt = getActiveMentor();
     if(!mt) return;
-    document.getElementById("mt-bio-input").value = mt.description;
-    document.getElementById("mt-edit-bio-box").hidden = false;
+    document.getElementById("mt-name-input").value = mt.name || "";
+    document.getElementById("mt-price-input").value = mt.price || "15 JOD";
+    document.getElementById("mt-title-input").value = mt.title || "";
+    document.getElementById("mt-location-input").value = mt.location || "";
+    document.getElementById("mt-skills-input").value = (mt.skills || []).join(", ");
+    document.getElementById("mt-bio-input").value = mt.description || "";
+    document.getElementById("mt-avatar-preset").value = "";
+    document.getElementById("mt-avatar-file").value = "";
+    document.getElementById("mt-edit-profile-box").hidden = false;
   });
-  document.getElementById("mt-cancel-bio-btn").addEventListener("click", function(){
-    document.getElementById("mt-edit-bio-box").hidden = true;
+
+  document.getElementById("mt-cancel-profile-btn").addEventListener("click", function(){
+    document.getElementById("mt-edit-profile-box").hidden = true;
   });
-  document.getElementById("mt-save-bio-btn").addEventListener("click", function(){
+
+  document.getElementById("mt-edit-profile-box").addEventListener("submit", function(e){
+    e.preventDefault();
     var mt = getActiveMentor();
     if(!mt) return;
-    var val = document.getElementById("mt-bio-input").value.trim();
-    if(val){
-      mt.description = val;
-      saveDB(DB);
-      toast("Mentor description updated!");
+    var name = document.getElementById("mt-name-input").value.trim();
+    var price = document.getElementById("mt-price-input").value.trim();
+    var title = document.getElementById("mt-title-input").value.trim();
+    var loc = document.getElementById("mt-location-input").value.trim();
+    var skills = document.getElementById("mt-skills-input").value.trim().split(",").map(function(x){ return x.trim(); }).filter(Boolean);
+    var bio = document.getElementById("mt-bio-input").value.trim();
+    if(!name || !price || !title || !loc || skills.length === 0 || !bio){
+      toast("Please fill in all profile fields and at least one skill.");
+      return;
     }
-    document.getElementById("mt-edit-bio-box").hidden = true;
-    renderMentorPage();
+
+    function applyProfileSave(newAvatar){
+      mt.name = name;
+      mt.price = price;
+      mt.title = title;
+      mt.location = loc;
+      mt.skills = skills;
+      mt.description = bio;
+      if(newAvatar) mt.avatar = newAvatar;
+
+      DB.courses.forEach(function(c){ if(c.mentorId === mt.id) c.mentorName = mt.name; });
+      DB.tips.forEach(function(t){ if(t.mentorId === mt.id) t.mentorName = mt.name; });
+
+      saveDB(DB);
+      document.getElementById("mt-edit-profile-box").hidden = true;
+      renderHeader();
+      renderMentorPage();
+      toast("Mentor profile updated!");
+    }
+
+    var fileEl = document.getElementById("mt-avatar-file");
+    var file = fileEl.files && fileEl.files[0];
+    if(file){
+      var reader = new FileReader();
+      reader.onload = function(){ applyProfileSave(String(reader.result || "")); };
+      reader.readAsDataURL(file);
+      return;
+    }
+    var presetKey = document.getElementById("mt-avatar-preset").value;
+    applyProfileSave(presetKey && AVATAR_PRESETS[presetKey] ? makePortrait(AVATAR_PRESETS[presetKey]) : "");
   });
 
   document.getElementById("add-course-form").addEventListener("submit", function(e){
@@ -2634,7 +2879,6 @@ footer{flex-shrink:0}
   document.querySelectorAll(".logout-btn").forEach(function(btn){
     btn.addEventListener("click", function(){
       DB.session = { role: "guest", userId: null };
-      setHeroView(false);
       saveDB(DB);
       renderHeader();
       toast("Logged out.");

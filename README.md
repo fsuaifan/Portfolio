@@ -1,11 +1,11 @@
-# Mesharah — Phase 3: Information Architecture & Page Redesign
+# Mesharah — Phase 4: Visual System & Bilingual (EN/AR + RTL) Support
 
-**Branch:** `phase-3` (branched from `phase-2` at `0c63305`)  
+**Branch:** `phase-4` (branched from `phase-3` at `4324b61`)  
 **Modified File:** [`index.html`](./index.html)
 
-Phase 3 declutters the homepage, replaces the flat Skill Gap lists with a 3-phase roadmap, adds shared mentor search and filtering, splits the Student dashboard into focused tabs, and unlocks full Mentor profile editing.
+Phase 4 refines visual hierarchy by reserving red for alerts and prerequisites, converts directional CSS rules to logical properties for right-to-left rendering, and adds a live English / Arabic (`EN` / `العربية`) language and RTL toggle.
 
-> **Base Branches:** Builds on [`phase-2`](../../tree/phase-2) (honest readiness scoring, deliverable validation & pending review workflow, client-side CV keyword parsing, and multi-mentor access with course-open tracking) and [`phase-1`](../../tree/phase-1) (auth validation, role routing & guards, role-aware nav, and mentor scoping).
+> **Base Branches:** Builds on [`phase-3`](../../tree/phase-3) (streamlined homepage, 3-phase Skill Gap roadmap, shared mentor filters, tabbed Student dashboard, and full Mentor profile editor), [`phase-2`](../../tree/phase-2), and [`phase-1`](../../tree/phase-1).
 
 ---
 
@@ -13,47 +13,43 @@ Phase 3 declutters the homepage, replaces the flat Skill Gap lists with a 3-phas
 
 | Part | Commit | Focus | Key Changes |
 | :--- | :--- | :--- | :--- |
-| **Part 3.1** | `6272c6f` | Streamlined Homepage | Removed `.debugbar`, `#toggle-view`, `#view-wire`, and locked `#home-courses-tips-panel`; added 5-step `.how-it-works` strip |
-| **Part 3.2** | `5a803db` | 3-Phase Career Roadmap (`#gap`) | Replaced flat `What you have` / `What you are missing` columns with Foundations, Step-by-Step Milestones, and Target Roles |
-| **Part 3.3** | `ff38d25` | Mentor Search & Filtering | Extracted shared `renderMentorDirectory()` filtering by keyword, major, skill, location, and max review price |
-| **Part 3.4** | `02c73fe` | Tabbed Student Dashboard (`#student`) | Split `#student-dashboard` into `Learning Workspace`, `My Profile & Portfolio`, and `Browse Mentors` tabs |
-| **Part 3.5** | `a4eff88` | Full Mentor Profile Editor (`#mentor`) | Added `#signup-price` on mentor signup and full `#mt-edit-profile-box` editing (name, price, title, location, skills, avatar, bio) |
+| **Part 4.1** | `a19a1ce` | Color Hierarchy & Semantic Tokens | Primary `.btn` shifted to `--royal`/`--navy`, added `--surface` and `--warn`/`--warn-bg`, `.bar span` gradient to `--royal → --ok`, reserved red for errors/locks |
+| **Part 4.2** | `d9ec991` | CSS Logical Properties | Replaced `border-left`, `border-right`, `text-align:left`, and `right:` with `border-inline-*`, `text-align:start`, and `inset-inline-end` |
+| **Part 4.3** | `e0802e8` | EN/AR Toggle & RTL Support | Added `#lang-toggle`, `I18N` (`en`/`ar`) + `AR_TERMS` dictionaries, `applyLang()`, and dynamic `dir="rtl"` / `lang="ar"` switching |
 
 ---
 
 ## Detailed Breakdown
 
-### Part 3.1 — Clean Homepage & Guided Onboarding Loop (`6272c6f`)
-* **Removed Demo Clutter (`#screen-home`, `renderHome()`):**
-  * Removed `.debugbar` (`LIVE DEMO`), `#toggle-view`, `#view-wire`, `setHeroView()`, and `#home-courses-tips-panel` from the landing screen.
-* **Added 5-Step Flow (`.how-it-works`, `.strip`):**
-  * Displays the full platform loop (`1. Onboarding` $\rightarrow$ `2. Skill Gap` $\rightarrow$ `3. Mentor & Courses` $\rightarrow$ `4. Mini-Tasks` $\rightarrow$ `5. Verified Profile`) with role-aware hero and onboarding CTAs.
+### Part 4.1 — Color Hierarchy & Semantic Token Cleanup (`a19a1ce`)
+* **Updated Design Tokens (`:root`):**
+  * Added soft `--surface` (`#F7F9FC`) page background and semantic warning tokens (`--warn:#B45309`, `--warn-bg:#FEF3C7`, `.tag.warn`, `.stat-box.warn`).
+  * Changed primary `.btn` to `--royal` (hover `--navy`), `.btn.secondary` to `--navy`, and introduced `.btn.danger` for destructive/red actions.
+  * Changed `.bar span` progress gradient from blue-to-red to calm `--royal` $\rightarrow$ `--ok`, and `.card.tall` border accent to `--royal`.
+* **Semantic State Separation:**
+  * Moved neutral review price tags (`Review: 15 JOD`) and mentor tip categories to neutral `.tag` styling.
+  * Moved `Pending Review` / `Missing Skill` states and pending submission alert boxes to `.tag.warn` / `#FFFBEB`.
+  * Reserved `.panel.accent-red` and `.tag.red` strictly for guards, validation errors, and locked course prerequisites.
 
-### Part 3.2 — Structured Career Roadmap on `#gap` (`5a803db`)
-* **3-Phase Roadmap (`#screen-gap`, `renderGap()`):**
-  * **Phase 1 — Foundations You Already Have:** Lists covered skills with `Baseline`, `CV Matched`, or `Mentor Verified` tags.
-  * **Phase 2 — Step-by-Step Skill Gap Roadmap (`#gap-roadmap-steps`):** Renders ordered milestone cards (`Step 1`, `Step 2`, ...) pairing each missing skill with its matching mentor, recommended course, mini-task brief, and direct `Mentor & Course` / `Start Mini-Task` CTAs.
-  * **Phase 3 — Target Jordan & GCC Roles (`#gap-target-roles`):** Shows matching regional roles and verification progress linking to `#reward`.
+### Part 4.2 — CSS Logical Properties for RTL Readiness (`d9ec991`)
+* Converted all directional rules across `<style>` and inline JS card styles to CSS logical equivalents:
+  * `border-left` / `border-left-color` $\rightarrow$ `border-inline-start` / `border-inline-start-color`
+  * `border-right` $\rightarrow$ `border-inline-end`
+  * `text-align:left` $\rightarrow$ `text-align:start` (`.notif-pop`, `table.data-tbl`)
+  * `right:0` / `right:20px` $\rightarrow$ `inset-inline-end:0` / `inset-inline-end:20px` (`.notif-pop`, `.toast`)
+  * Added Arabic-friendly fallback fonts (`"Noto Sans Arabic", Tahoma`) to `--font`.
 
-### Part 3.3 — Shared Mentor Search & Filtering (`ff38d25`)
-* **Reusable Filter Component (`renderMentorDirectory()`, `filterMentorsList()`, `getMajorSkillsSet()`, `parseMentorPrice()`):**
-  * Mounted above both `#home-mentors-grid` (`#home-mentor-filters`) and `#st-mentors-grid` (`#st-mentor-filters`).
-  * Filters mentors live by keyword, Major, Skill, Location, and Max Review Price (`12` / `15` / `18` / `25 JOD`), with a `Clear` button and live match count.
-
-### Part 3.4 — Split `#student` into Workspace vs. Profile (`02c73fe`)
-* **Accessible Tabbed Layout (`#student-dashboard`, `setStudentTab()`, `renderStudentPage()`):**
-  * **Learning Workspace (`#st-pane-workspace`):** Missing skills, task submissions & mentor feedback, enrolled courses, and mentor tips.
-  * **My Profile & Portfolio (`#st-pane-profile`):** Stat summary grid, earned verified badges (`#st-profile-badges`), covered skills (`#st-profile-skills`), and applied jobs (`#st-profile-jobs`).
-  * **Browse Mentors (`#st-pane-mentors`):** Filterable mentor directory.
-
-### Part 3.5 — Full Mentor Profile Editor (`a4eff88`)
-* **Signup Pricing (`#signup-price`):**
-  * Added required `15-Min Review Price` input to `#signup-mentor-fields`.
-* **Profile Editor (`#mt-edit-profile-btn`, `#mt-edit-profile-box`, `AVATAR_PRESETS`):**
-  * Replaced the bio-only editor with a full profile form updating `name`, `price`, `title`, `location`, `skills`, `description`, and `avatar` (preset styles or uploaded image via `FileReader.readAsDataURL`), syncing mentor name updates across `DB.courses` and `DB.tips`.
+### Part 4.3 — EN/AR Language Toggle & Translation Dictionary (`e0802e8`)
+* **Header Language Switcher (`#lang-toggle`):**
+  * Added an `العربية` / `English` toggle button in `#topbar-auth` persisting `DB.lang` (`"en"` / `"ar"`).
+* **Translation Layer (`I18N`, `AR_TERMS`, `t()`, `trTerm()`, `applyLang()`):**
+  * Annotated static HTML labels and placeholders with `data-i18n` and `data-i18n-placeholder` (144 keys verified in both `en` and `ar`).
+  * Translated major, job title, and skill display labels via `trTerm()` while keeping canonical English identifiers in `DB` so switching languages never mutates stored data.
+  * `applyLang()` updates `<html lang>` and `<html dir="rtl" | "ltr">`, document title, static markup, and triggers live re-rendering across active views and filter bars.
 
 ---
 
 ## Verification
 * JavaScript syntax verified via `node --check` on the embedded `<script>` (`exit code 0`) after every part.
-* Verified all newly added DOM element IDs across `#screen-home`, `#screen-gap`, `#screen-student`, `#screen-login`, and `#screen-mentor`.
+* Verified zero remaining directional CSS properties (`border-left`, `border-right`, `text-align:left`, `right:`) after Part 4.2.
+* Verified all 144 `data-i18n` / `data-i18n-placeholder` keys exist in both `I18N.en` and `I18N.ar` after Part 4.3.

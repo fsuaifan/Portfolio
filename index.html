@@ -884,7 +884,9 @@ footer{flex-shrink:0}
           verifiedSkills: [],
           completedTasks: [],
           completedCourses: [],
+          openedCourses: [],
           chosenMentorId: null,
+          chosenMentorIds: [],
           submissions: [],
           appliedJobs: [],
           tracker: [],
@@ -902,7 +904,9 @@ footer{flex-shrink:0}
           verifiedSkills: [],
           completedTasks: [],
           completedCourses: [],
+          openedCourses: [],
           chosenMentorId: null,
+          chosenMentorIds: [],
           submissions: [],
           appliedJobs: [],
           tracker: [],
@@ -920,7 +924,9 @@ footer{flex-shrink:0}
           verifiedSkills: [],
           completedTasks: [],
           completedCourses: [],
+          openedCourses: [],
           chosenMentorId: null,
+          chosenMentorIds: [],
           submissions: [],
           appliedJobs: [],
           tracker: [],
@@ -969,7 +975,9 @@ footer{flex-shrink:0}
         verifiedSkills: [],
         completedTasks: [],
         completedCourses: [],
+        openedCourses: [],
         chosenMentorId: null,
+        chosenMentorIds: [],
         appliedJobs: [],
         tracker: []
       },
@@ -1148,12 +1156,35 @@ footer{flex-shrink:0}
     }
   }
 
+  function getChosenMentorIds(student){
+    var ids = Array.isArray(student.chosenMentorIds) ? student.chosenMentorIds.slice() : [];
+    if(student.chosenMentorId && ids.indexOf(student.chosenMentorId) < 0){
+      ids.push(student.chosenMentorId);
+    }
+    return ids;
+  }
+
+  function isMentorChosen(student, mentorId){
+    return getChosenMentorIds(student).indexOf(mentorId) >= 0;
+  }
+
+  function enrollMentor(student, mentorId){
+    var ids = getChosenMentorIds(student);
+    if(ids.indexOf(mentorId) < 0) ids.push(mentorId);
+    student.chosenMentorIds = ids;
+    student.chosenMentorId = mentorId;
+  }
+
+  function leaveMentor(student, mentorId){
+    var ids = getChosenMentorIds(student).filter(function(id){ return id !== mentorId; });
+    student.chosenMentorIds = ids;
+    student.chosenMentorId = ids[0] || null;
+  }
+
   function renderMentorCardHTML(m){
     var isStudent = DB.session.role === "student";
     var st = getActiveStudent();
-    var chosenId = isStudent ? (st.chosenMentorId || null) : null;
-    var isChosen = isStudent && chosenId === m.id;
-    var lockedOut = !!(isStudent && chosenId && !isChosen);
+    var isChosen = isStudent && isMentorChosen(st, m.id);
 
     var skillsHtml = m.skills.map(function(sk){
       return '<span class="tag">'+esc(sk)+'</span>';
@@ -1162,18 +1193,16 @@ footer{flex-shrink:0}
     var courseCount = DB.courses.filter(function(c){ return c.mentorId === m.id; }).length;
 
     var btnHtml = !isStudent
-      ? '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Login to Choose Mentor</button>'
+      ? '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Login to Enroll</button>'
       : (isChosen
-        ? '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Open My Mentorship</button>'
-        : (lockedOut
-          ? '<button type="button" class="btn small" disabled title="You can only choose one mentor">1 Mentor Chosen</button>'
-          : '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Choose Mentor &amp; Start</button>'));
+        ? '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Open Mentorship</button>'
+        : '<button type="button" class="btn small secondary pick-mentor-btn" data-mentor-id="'+esc(m.id)+'">Enroll &amp; Explore</button>');
 
-    return '<div class="card tall" style="'+(isChosen?'border-left-color:var(--ok);background:#F9FCFA':(lockedOut?'opacity:.78':''))+'">'
+    return '<div class="card tall" style="'+(isChosen?'border-left-color:var(--ok);background:#F9FCFA':'')+'">'
       + '<div>'
       + '  <div class="mentor-head">'
       + '    <img class="mentor-img" src="'+esc(m.avatar)+'" alt="'+esc(m.name)+' portrait">'
-      + '    <div><strong>'+esc(m.name)+'</strong>'+(isChosen?' <span class="tag ok">✓ Chosen</span>':'')+'<div class="mentor-meta">'+esc(m.title)+' &middot; '+esc(m.location)+'</div></div>'
+      + '    <div><strong>'+esc(m.name)+'</strong>'+(isChosen?' <span class="tag ok">✓ Enrolled</span>':'')+'<div class="mentor-meta">'+esc(m.title)+' &middot; '+esc(m.location)+'</div></div>'
       + '  </div>'
       + '  <p class="mentor-desc">'+esc(m.description)+'</p>'
       + '  <div class="tags">'+skillsHtml+'</div>'
@@ -1196,20 +1225,16 @@ footer{flex-shrink:0}
           DB.selectedMentorId = mentor.id;
           saveDB(DB);
           toast(DB.session.role === "mentor"
-            ? "Switch to a Student account to choose a mentor."
-            : "Please log in or sign up first to choose a mentor.");
+            ? "Switch to a Student account to enroll with a mentor."
+            : "Please log in or sign up first to enroll with a mentor.");
           location.hash = "#login";
           return;
         }
         var st = getActiveStudent();
-        if(st.chosenMentorId && st.chosenMentorId !== mentor.id){
-          toast("You can only choose one mentor. Leave your current mentor first.");
-          return;
-        }
-        if(!st.chosenMentorId){
-          st.chosenMentorId = mentor.id;
-          addNotification(st.name + " chose mentor: " + mentor.name);
-          toast("Chosen " + mentor.name + "! Courses & tips unlocked.");
+        if(!isMentorChosen(st, mentor.id)){
+          enrollMentor(st, mentor.id);
+          addNotification(st.name + " enrolled with mentor: " + mentor.name);
+          toast("Enrolled with " + mentor.name + "!");
         }
         DB.selectedMentorId = mentor.id;
         saveDB(DB);
@@ -1315,38 +1340,40 @@ footer{flex-shrink:0}
     var moreBtn = document.getElementById("toggle-all-mentors");
     moreBtn.textContent = showAllMentors ? "Show top 3 mentors" : ("See all mentors (" + DB.mentors.length + ")");
 
-    var chosenMentor = st.chosenMentorId ? DB.mentors.find(function(m){ return m.id === st.chosenMentorId; }) : null;
+    var chosenIds = getChosenMentorIds(st);
+    var chosenMentors = DB.mentors.filter(function(m){ return chosenIds.indexOf(m.id) >= 0; });
     var ctCols = document.getElementById("home-courses-tips-cols");
     var ctLocked = document.getElementById("home-ct-locked");
     var ctSub = document.getElementById("home-ct-subtitle");
     var leaveBtn = document.getElementById("home-leave-mentor-btn");
 
-    if(chosenMentor){
+    if(chosenMentors.length > 0){
       ctLocked.hidden = true;
       ctCols.hidden = false;
       leaveBtn.hidden = false;
-      ctSub.textContent = "Showing courses & tips from your chosen mentor: " + chosenMentor.name;
+      leaveBtn.textContent = "Leave Enrolled Mentors (" + chosenMentors.length + ")";
+      ctSub.textContent = "Showing courses & tips from " + chosenMentors.map(function(m){ return m.name; }).join(", ");
 
-      var cList = DB.courses.filter(function(c){ return c.mentorId === chosenMentor.id; });
+      var cList = DB.courses.filter(function(c){ return chosenIds.indexOf(c.mentorId) >= 0; });
       document.getElementById("home-courses-preview").innerHTML = cList.length
         ? cList.map(function(c){
-            return '<li><div><strong>'+esc(c.title)+'</strong><div class="muted">'+esc(c.platform)+' &middot; '+esc(c.skill)+'</div></div>'
+            return '<li><div><strong>'+esc(c.title)+'</strong><div class="muted">'+esc(c.platform)+' &middot; '+esc(c.skill)+' &middot; '+esc(c.mentorName)+'</div></div>'
               + '<a class="btn small secondary" href="'+esc(safeUrl(c.url))+'" target="_blank" rel="noopener">Open</a></li>';
           }).join("")
-        : '<li><span class="muted">Your chosen mentor has not added courses yet.</span></li>';
+        : '<li><span class="muted">Your enrolled mentors have not added courses yet.</span></li>';
 
-      var tList = DB.tips.filter(function(t){ return t.mentorId === chosenMentor.id; });
+      var tList = DB.tips.filter(function(t){ return chosenIds.indexOf(t.mentorId) >= 0; });
       document.getElementById("home-tips-preview").innerHTML = tList.length
         ? tList.map(function(t){
             return '<li><div><strong>'+esc(t.title)+'</strong><div class="muted">'+esc(t.content)+'</div></div>'
               + '<span class="tag">'+esc(t.category)+'</span></li>';
           }).join("")
-        : '<li><span class="muted">Your chosen mentor has not posted tips yet.</span></li>';
+        : '<li><span class="muted">Your enrolled mentors have not posted tips yet.</span></li>';
     } else {
       ctLocked.hidden = false;
       ctCols.hidden = true;
       leaveBtn.hidden = true;
-      ctSub.textContent = "Only appears after you choose your mentor";
+      ctSub.textContent = "Enroll with one or more mentors above to preview their courses and tips";
     }
   }
 
@@ -1473,6 +1500,20 @@ footer{flex-shrink:0}
     }
   }
 
+  function isCourseOpened(student, courseId){
+    return (student.openedCourses || []).indexOf(courseId) >= 0;
+  }
+
+  function markCourseOpened(student, courseId){
+    if(!student.openedCourses) student.openedCourses = [];
+    if(student.openedCourses.indexOf(courseId) < 0){
+      student.openedCourses.push(courseId);
+      saveDB(DB);
+      return true;
+    }
+    return false;
+  }
+
   function isCourseDone(student, courseId){
     return (student.completedCourses || []).indexOf(courseId) >= 0;
   }
@@ -1484,37 +1525,74 @@ footer{flex-shrink:0}
       student.completedCourses.splice(idx, 1);
       saveDB(DB);
       return false;
-    } else {
-      student.completedCourses.push(courseId);
-      saveDB(DB);
-      return true;
     }
+    if(!isCourseOpened(student, courseId)){
+      toast("Open the course link first before marking it completed.");
+      return null;
+    }
+    student.completedCourses.push(courseId);
+    saveDB(DB);
+    return true;
+  }
+
+  function renderCourseListInto(container, courses, student, emptyMsg, onRefresh){
+    if(!courses.length){
+      container.innerHTML = '<li><span class="muted">'+esc(emptyMsg)+'</span></li>';
+      return;
+    }
+    container.innerHTML = courses.map(function(c){
+      var opened = isCourseOpened(student, c.id);
+      var done = isCourseDone(student, c.id);
+      var btnText = done ? "✓ Completed" : (opened ? "Mark Completed" : "Open Course First");
+      return '<li><div style="flex:1;min-width:180px"><strong>'+esc(c.title)+'</strong> <span class="tag">'+esc(c.skill)+'</span>'
+        + '<div class="muted">'+esc(c.platform)+' · Shared by '+esc(c.mentorName)+'</div>'
+        + (c.description ? '<div style="font-size:.84rem">'+esc(c.description)+'</div>' : '')
+        + '</div><div class="row">'
+        + '<a class="btn small secondary open-course-link" data-cid="'+esc(c.id)+'" href="'+esc(safeUrl(c.url))+'" target="_blank" rel="noopener">Open Course</a>'
+        + '<button type="button" class="btn small '+(done?'ghost':'')+' toggle-course-btn" data-cid="'+esc(c.id)+'"'+(opened||done?'':' disabled title="Click Open Course first"')+'>'+btnText+'</button>'
+        + '</div></li>';
+    }).join("");
+
+    container.querySelectorAll(".open-course-link").forEach(function(link){
+      link.addEventListener("click", function(){
+        var cid = link.getAttribute("data-cid");
+        if(markCourseOpened(student, cid)){
+          toast("Course opened — you can now mark it completed when finished.");
+          onRefresh();
+        }
+      });
+    });
+
+    container.querySelectorAll(".toggle-course-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var nowDone = toggleCourseDone(student, btn.getAttribute("data-cid"));
+        if(nowDone === null) return;
+        toast(nowDone ? "Course completed! Dependent mini-tasks unlocked." : "Course marked incomplete.");
+        onRefresh();
+      });
+    });
   }
 
   function renderMentorship(){
     var st = getActiveStudent();
-    var targetId = DB.selectedMentorId || st.chosenMentorId || DB.mentors[0].id;
+    var chosenIds = getChosenMentorIds(st);
+    var targetId = DB.selectedMentorId || chosenIds[0] || DB.mentors[0].id;
     var mentor = DB.mentors.find(function(m){ return m.id === targetId; }) || DB.mentors[0];
     DB.selectedMentorId = mentor.id;
 
     var sel = document.getElementById("ms-mentor-select");
     sel.innerHTML = DB.mentors.map(function(m){
-      return '<option value="'+esc(m.id)+'"'+(m.id===mentor.id?' selected':'')+'>'+esc(m.name)+(st.chosenMentorId===m.id?' (Chosen)':'')+'</option>';
+      return '<option value="'+esc(m.id)+'"'+(m.id===mentor.id?' selected':'')+'>'+esc(m.name)+(isMentorChosen(st, m.id)?' (Enrolled)':'')+'</option>';
     }).join("");
 
     var isStudent = DB.session.role === "student";
-    var chosenId = isStudent ? (st.chosenMentorId || null) : null;
-    var isChosen = isStudent && chosenId === mentor.id;
-    var hasOtherChosen = !!(isStudent && chosenId && !isChosen);
-    var otherMentor = hasOtherChosen ? DB.mentors.find(function(m){ return m.id === chosenId; }) : null;
+    var isChosen = isStudent && isMentorChosen(st, mentor.id);
 
     var actionBtnHtml = !isStudent
-      ? '<a class="btn small" href="#login">Login to Choose Mentor</a>'
+      ? '<a class="btn small" href="#login">Login to Enroll</a>'
       : (isChosen
-        ? '<div class="row"><span class="tag ok">✓ Your Chosen Mentor</span><button type="button" class="btn small ghost" id="ms-leave-btn">Leave Mentor</button></div>'
-        : (hasOtherChosen
-          ? '<button type="button" class="btn small" disabled>1 Mentor Already Chosen</button>'
-          : '<button type="button" class="btn small" id="ms-choose-btn">Choose This Mentor</button>'));
+        ? '<div class="row"><span class="tag ok">✓ Enrolled</span><button type="button" class="btn small ghost" id="ms-leave-btn">Leave Mentor</button></div>'
+        : '<button type="button" class="btn small" id="ms-choose-btn">Enroll with Mentor</button>');
 
     document.getElementById("ms-mentor-header").innerHTML =
       '<div class="between">'
@@ -1533,24 +1611,19 @@ footer{flex-shrink:0}
     var chooseBtn = document.getElementById("ms-choose-btn");
     if(chooseBtn){
       chooseBtn.addEventListener("click", function(){
-        if(DB.session.role !== "student"){
-          toast("Please log in as a Student first to choose a mentor.");
-          location.hash = "#login";
-          return;
-        }
-        st.chosenMentorId = mentor.id;
+        enrollMentor(st, mentor.id);
         saveDB(DB);
-        addNotification(st.name + " chose mentor: " + mentor.name);
-        toast("Chosen " + mentor.name + "! Courses & tips unlocked.");
+        addNotification(st.name + " enrolled with mentor: " + mentor.name);
+        toast("Enrolled with " + mentor.name + "!");
         renderMentorship();
       });
     }
     var leaveBtn = document.getElementById("ms-leave-btn");
     if(leaveBtn){
       leaveBtn.addEventListener("click", function(){
-        st.chosenMentorId = null;
+        leaveMentor(st, mentor.id);
         saveDB(DB);
-        toast("Left mentor. You can now choose a mentor.");
+        toast("Left " + mentor.name + ".");
         renderMentorship();
       });
     }
@@ -1558,46 +1631,6 @@ footer{flex-shrink:0}
     var lockedNotice = document.getElementById("ms-locked-notice");
     var ctCols = document.getElementById("ms-courses-tips-cols");
     var tasksPanel = document.getElementById("ms-tasks-panel");
-
-    if(!isStudent || !isChosen){
-      lockedNotice.hidden = false;
-      ctCols.hidden = true;
-      tasksPanel.hidden = true;
-      var lockMsg = document.getElementById("ms-locked-msg");
-      var lockAct = document.getElementById("ms-locked-actions");
-      if(!isStudent){
-        lockMsg.textContent = DB.session.role === "mentor"
-          ? "Log in with a Student account to choose a mentor and unlock their courses, tips, and mini-tasks."
-          : "You must log in or sign up as a Student before choosing a mentor.";
-        lockAct.innerHTML = '<a class="btn small" href="#login">Login / Sign Up as Student</a>';
-      } else if(hasOtherChosen && otherMentor){
-        lockMsg.textContent = "You can only choose one mentor at a time. You currently chose " + otherMentor.name + ". Leave your current mentor to choose " + mentor.name + ".";
-        lockAct.innerHTML = '<button type="button" class="btn small secondary" id="ms-go-chosen-btn">Go to ' + esc(otherMentor.name) + '</button>'
-          + '<button type="button" class="btn small ghost" id="ms-switch-leave-btn">Leave ' + esc(otherMentor.name) + '</button>';
-        document.getElementById("ms-go-chosen-btn").addEventListener("click", function(){
-          DB.selectedMentorId = otherMentor.id;
-          saveDB(DB);
-          renderMentorship();
-        });
-        document.getElementById("ms-switch-leave-btn").addEventListener("click", function(){
-          st.chosenMentorId = null;
-          saveDB(DB);
-          toast("Cleared previous mentor. You can now choose " + mentor.name + ".");
-          renderMentorship();
-        });
-      } else {
-        lockMsg.textContent = "Recommended courses, mentor tips, and mini-tasks only appear after you choose this mentor.";
-        lockAct.innerHTML = '<button type="button" class="btn small" id="ms-unlock-choose-btn">Choose ' + esc(mentor.name) + '</button>';
-        document.getElementById("ms-unlock-choose-btn").addEventListener("click", function(){
-          st.chosenMentorId = mentor.id;
-          saveDB(DB);
-          addNotification(st.name + " chose mentor: " + mentor.name);
-          toast("Chosen " + mentor.name + "! Courses & tips unlocked.");
-          renderMentorship();
-        });
-      }
-      return;
-    }
 
     lockedNotice.hidden = true;
     ctCols.hidden = false;
@@ -1608,27 +1641,17 @@ footer{flex-shrink:0}
     document.getElementById("ms-course-progress").textContent = doneCount + " of " + mCourses.length + " completed";
 
     var coursesEl = document.getElementById("ms-courses-list");
-    if(mCourses.length === 0){
-      coursesEl.innerHTML = '<li><span class="muted">No recommended courses added by this mentor yet.</span></li>';
+    if(!isStudent){
+      coursesEl.innerHTML = mCourses.length
+        ? mCourses.map(function(c){
+            return '<li><div style="flex:1;min-width:180px"><strong>'+esc(c.title)+'</strong> <span class="tag">'+esc(c.skill)+'</span>'
+              + '<div class="muted">'+esc(c.platform)+'</div>'
+              + (c.description ? '<div style="font-size:.84rem">'+esc(c.description)+'</div>' : '')
+              + '</div><a class="btn small secondary" href="'+esc(safeUrl(c.url))+'" target="_blank" rel="noopener">Preview Course</a></li>';
+          }).join("")
+        : '<li><span class="muted">No recommended courses added by this mentor yet.</span></li>';
     } else {
-      coursesEl.innerHTML = mCourses.map(function(c){
-        var done = isCourseDone(st, c.id);
-        return '<li><div style="flex:1;min-width:180px"><strong>'+esc(c.title)+'</strong> <span class="tag">'+esc(c.skill)+'</span>'
-          + '<div class="muted">'+esc(c.platform)+'</div>'
-          + (c.description ? '<div style="font-size:.84rem">'+esc(c.description)+'</div>' : '')
-          + '</div><div class="row">'
-          + '<a class="btn small secondary" href="'+esc(safeUrl(c.url))+'" target="_blank" rel="noopener">Open Course</a>'
-          + '<button type="button" class="btn small '+(done?'ghost':'')+' ms-toggle-course-btn" data-cid="'+esc(c.id)+'">'+(done?'✓ Completed':'Mark Completed')+'</button>'
-          + '</div></li>';
-      }).join("");
-      coursesEl.querySelectorAll(".ms-toggle-course-btn").forEach(function(btn){
-        btn.addEventListener("click", function(){
-          var cid = btn.getAttribute("data-cid");
-          var nowDone = toggleCourseDone(st, cid);
-          toast(nowDone ? "Course marked completed! Dependent mini-tasks unlocked." : "Course marked incomplete.");
-          renderMentorship();
-        });
-      });
+      renderCourseListInto(coursesEl, mCourses, st, "No recommended courses added by this mentor yet.", renderMentorship);
     }
 
     var mTips = DB.tips.filter(function(t){ return t.mentorId === mentor.id; });
@@ -1647,6 +1670,7 @@ footer{flex-shrink:0}
       tasksEl.innerHTML = mTasks.map(function(t){
         var reqCourse = t.requiresCourseId ? DB.courses.find(function(c){ return c.id === t.requiresCourseId; }) : null;
         var locked = !!(reqCourse && !isCourseDone(st, reqCourse.id));
+        var courseOpened = !!(reqCourse && isCourseOpened(st, reqCourse.id));
         var verified = (st.completedTasks || []).indexOf(t.id) >= 0 || (st.verifiedSkills || []).indexOf(t.skill) >= 0;
         var pending = !verified && (st.submissions || []).some(function(sub){
           return sub.status !== "Verified" && (sub.taskId === t.id || sub.skill === t.skill);
@@ -1663,21 +1687,24 @@ footer{flex-shrink:0}
           + '  <div><strong style="color:var(--navy);font-size:1.02rem">'+esc(t.title)+'</strong>'
           + '  <div class="tags" style="margin:6px 0 4px"><span class="tag">Skill: '+esc(t.skill)+'</span>'+statusBadge+(verified?'<span class="tag ok">✓ Verified</span>':(pending?'<span class="tag red">⏳ Pending Review</span>':''))+'</div></div>'
           + '  <div class="row">'
-          + (locked
-            ? '<button type="button" class="btn small" disabled title="Complete the required course first">Locked — Complete Course</button>'
-            : '<button type="button" class="btn small secondary ms-start-task-btn" data-tid="'+esc(t.id)+'" data-skill="'+esc(t.skill)+'">'+(verified?'View Task':(pending?'Resubmit Deliverable':'Start Mini-Task'))+'</button>')
+          + (!isStudent
+            ? '<a class="btn small secondary" href="#login">Login to Start</a>'
+            : (locked
+              ? '<button type="button" class="btn small" disabled title="Complete the required course first">Locked — Complete Course</button>'
+              : '<button type="button" class="btn small secondary ms-start-task-btn" data-tid="'+esc(t.id)+'" data-skill="'+esc(t.skill)+'">'+(verified?'View Task':(pending?'Resubmit Deliverable':'Start Mini-Task'))+'</button>'))
           + '  </div>'
           + '</div>'
           + '<p style="margin:6px 0 0;font-size:.92rem">'+esc(t.brief)+'</p>'
-          + (locked && reqCourse
-            ? '<div class="row" style="margin-top:8px"><a class="btn small ghost" href="'+esc(safeUrl(reqCourse.url))+'" target="_blank" rel="noopener">Take Required Course</a>'
-              + '<button type="button" class="btn small ms-quick-done-btn" data-cid="'+esc(reqCourse.id)+'">Mark Course Done to Unlock</button></div>'
+          + (isStudent && locked && reqCourse
+            ? '<div class="row" style="margin-top:8px"><a class="btn small ghost open-req-course" data-cid="'+esc(reqCourse.id)+'" href="'+esc(safeUrl(reqCourse.url))+'" target="_blank" rel="noopener">Take Required Course</a>'
+              + '<button type="button" class="btn small ms-quick-done-btn" data-cid="'+esc(reqCourse.id)+'"'+(courseOpened?'':' disabled title="Open the required course first"')+'>'+(courseOpened?'Mark Course Done to Unlock':'Open Course First')+'</button></div>'
             : '')
           + '</div>';
       }).join("");
 
       tasksEl.querySelectorAll(".ms-start-task-btn").forEach(function(btn){
         btn.addEventListener("click", function(){
+          if(!isMentorChosen(st, mentor.id)) enrollMentor(st, mentor.id);
           DB.selectedTaskId = btn.getAttribute("data-tid");
           DB.selectedSkill = btn.getAttribute("data-skill");
           DB.selectedMentorId = mentor.id;
@@ -1686,12 +1713,23 @@ footer{flex-shrink:0}
         });
       });
 
+      tasksEl.querySelectorAll(".open-req-course").forEach(function(link){
+        link.addEventListener("click", function(){
+          if(markCourseOpened(st, link.getAttribute("data-cid"))){
+            toast("Course opened — mark it completed once finished to unlock this task.");
+            renderMentorship();
+          }
+        });
+      });
+
       tasksEl.querySelectorAll(".ms-quick-done-btn").forEach(function(btn){
         btn.addEventListener("click", function(){
           var cid = btn.getAttribute("data-cid");
-          if(!isCourseDone(st, cid)) toggleCourseDone(st, cid);
-          toast("Course completed — mini-task unlocked!");
-          renderMentorship();
+          var doneNow = toggleCourseDone(st, cid);
+          if(doneNow){
+            toast("Course completed — mini-task unlocked!");
+            renderMentorship();
+          }
         });
       });
     }
@@ -1744,7 +1782,7 @@ footer{flex-shrink:0}
 
     var sel = document.getElementById("task-mentor-select");
     sel.innerHTML = DB.mentors.map(function(m){
-      return '<option value="'+esc(m.id)+'"'+(m.id===DB.selectedMentorId?' selected':'')+'>'+esc(m.name)+' ('+esc(m.skills[0] || "Mentor")+')</option>';
+      return '<option value="'+esc(m.id)+'"'+(m.id===DB.selectedMentorId?' selected':'')+'>'+esc(m.name)+' ('+esc(m.skills[0] || "Mentor")+(isMentorChosen(st, m.id)?' · Enrolled':'')+')</option>';
     }).join("");
 
     document.getElementById("task-mentor-card").innerHTML =
@@ -1894,37 +1932,22 @@ footer{flex-shrink:0}
 
     var coursesEl = document.getElementById("st-courses-list");
     var tipsEl = document.getElementById("st-tips-list");
-    if(!st.chosenMentorId){
-      coursesEl.innerHTML = '<li><span class="muted">Choose one mentor below to reveal their recommended courses.</span></li>';
-      tipsEl.innerHTML = '<li><span class="muted">Choose one mentor below to reveal their career tips.</span></li>';
+    var chosenIds = getChosenMentorIds(st);
+    if(chosenIds.length === 0){
+      coursesEl.innerHTML = '<li><span class="muted">Enroll with one or more mentors below to track their recommended courses.</span></li>';
+      tipsEl.innerHTML = '<li><span class="muted">Enroll with one or more mentors below to reveal their career tips.</span></li>';
     } else {
-      var myCourses = DB.courses.filter(function(c){ return c.mentorId === st.chosenMentorId; });
-      coursesEl.innerHTML = myCourses.length
-        ? myCourses.map(function(c){
-            var done = isCourseDone(st, c.id);
-            return '<li><div style="flex:1;min-width:180px"><strong>'+esc(c.title)+'</strong> <span class="tag">'+esc(c.skill)+'</span>'
-              + '<div class="muted">'+esc(c.platform)+' · Shared by '+esc(c.mentorName)+'</div>'
-              + (c.description ? '<div style="font-size:.84rem">'+esc(c.description)+'</div>' : '')
-              + '</div><div class="row"><a class="btn small secondary" href="'+esc(safeUrl(c.url))+'" target="_blank" rel="noopener">Open</a>'
-              + '<button type="button" class="btn small '+(done?'ghost':'')+' st-toggle-course-btn" data-cid="'+esc(c.id)+'">'+(done?'✓ Done':'Mark Done')+'</button></div></li>';
-          }).join("")
-        : '<li><span class="muted">Your chosen mentor has not added courses yet.</span></li>';
-      coursesEl.querySelectorAll(".st-toggle-course-btn").forEach(function(btn){
-        btn.addEventListener("click", function(){
-          var nowDone = toggleCourseDone(st, btn.getAttribute("data-cid"));
-          toast(nowDone ? "Course completed! Dependent mini-tasks unlocked." : "Course marked incomplete.");
-          renderStudentPage();
-        });
-      });
+      var myCourses = DB.courses.filter(function(c){ return chosenIds.indexOf(c.mentorId) >= 0; });
+      renderCourseListInto(coursesEl, myCourses, st, "Your enrolled mentors have not added courses yet.", renderStudentPage);
 
-      var myTips = DB.tips.filter(function(t){ return t.mentorId === st.chosenMentorId; });
+      var myTips = DB.tips.filter(function(t){ return chosenIds.indexOf(t.mentorId) >= 0; });
       tipsEl.innerHTML = myTips.length
         ? myTips.map(function(t){
             return '<li><div><strong>'+esc(t.title)+'</strong> <span class="tag red">'+esc(t.category)+'</span>'
               + '<div style="font-size:.88rem;margin:4px 0">'+esc(t.content)+'</div>'
               + '<div class="muted">By '+esc(t.mentorName)+'</div></div></li>';
           }).join("")
-        : '<li><span class="muted">Your chosen mentor has not posted tips yet.</span></li>';
+        : '<li><span class="muted">Your enrolled mentors have not posted tips yet.</span></li>';
     }
 
     var mg = document.getElementById("st-mentors-grid");
@@ -1955,7 +1978,7 @@ footer{flex-shrink:0}
     var myCourses = DB.courses.filter(function(c){ return c.mentorId === mt.id; });
     var myTips = DB.tips.filter(function(t){ return t.mentorId === mt.id; });
     var myStudentsCount = DB.students.filter(function(s){
-      return s.chosenMentorId === mt.id || (s.submissions || []).some(function(sub){ return sub.mentorId === mt.id; });
+      return isMentorChosen(s, mt.id) || (s.submissions || []).some(function(sub){ return sub.mentorId === mt.id; });
     }).length;
     var pendingCount = 0;
     DB.students.forEach(function(s){
@@ -2050,7 +2073,7 @@ footer{flex-shrink:0}
     var container = document.getElementById("mt-students-list");
     var filtered = DB.students.filter(function(s){
       if(scope === "mine" && mt){
-        var isMine = s.chosenMentorId === mt.id || (s.submissions || []).some(function(sub){ return sub.mentorId === mt.id; });
+        var isMine = isMentorChosen(s, mt.id) || (s.submissions || []).some(function(sub){ return sub.mentorId === mt.id; });
         if(!isMine) return false;
       }
       if(!q) return true;
@@ -2064,7 +2087,7 @@ footer{flex-shrink:0}
 
     container.innerHTML = filtered.map(function(s){
       var r = computeReadiness(s);
-      var isMentee = !!(mt && s.chosenMentorId === mt.id);
+      var isMentee = !!(mt && isMentorChosen(s, mt.id));
       var verifyTarget = r.missing[0] || "";
       var pendingSub = (mt && (s.submissions || []).find(function(sub){ return sub.mentorId === mt.id && sub.status !== "Verified"; }))
         || (s.submissions || []).find(function(sub){ return sub.status !== "Verified"; });
@@ -2191,9 +2214,10 @@ footer{flex-shrink:0}
 
   document.getElementById("home-leave-mentor-btn").addEventListener("click", function(){
     var st = getActiveStudent();
+    st.chosenMentorIds = [];
     st.chosenMentorId = null;
     saveDB(DB);
-    toast("Left mentor. Courses & tips hidden until you choose a mentor.");
+    toast("Cleared enrolled mentors.");
     renderHome();
   });
 
@@ -2447,7 +2471,9 @@ footer{flex-shrink:0}
         verifiedSkills: [],
         completedTasks: [],
         completedCourses: [],
+        openedCourses: [],
         chosenMentorId: null,
+        chosenMentorIds: [],
         submissions: [],
         appliedJobs: [],
         tracker: [],

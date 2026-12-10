@@ -108,6 +108,15 @@ ul.list.miss li{border-inline-start:4px solid var(--warn)}
 .tab-btn{border:1.5px solid var(--royal);background:var(--white);color:var(--royal);padding:8px 16px;border-radius:8px;font:600 .92rem var(--font);cursor:pointer}
 .tab-btn.active{background:var(--navy);border-color:var(--navy);color:var(--white)}
 .tab-btn.red-active.active{background:var(--red);border-color:var(--red)}
+.chat-box{height:270px;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:8px 12px;border-radius:12px;font-size:.92rem;word-break:break-word;background:var(--white);border:1px solid var(--border)}
+.msg.me{align-self:flex-end;background:var(--royal);border-color:var(--royal);color:var(--white);border-end-end-radius:3px}
+.msg.them{align-self:flex-start;border-end-start-radius:3px}
+.msg small{display:block;opacity:.75;font-size:.72rem;margin-top:3px}
+.chat-form{display:flex;gap:8px;margin-top:10px}
+.chat-form[hidden]{display:none}
+.chat-form input{flex:1}
+input[type=datetime-local]{width:100%;padding:10px 12px;border:1px solid var(--royal);border-radius:8px;background:var(--white);color:var(--text);font:inherit}
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
 .stat-box{background:var(--white);border:1px solid var(--border);border-top:3px solid var(--royal);border-radius:8px;padding:12px;text-align:center}
 .stat-box.red{border-top-color:var(--red)}
@@ -537,6 +546,21 @@ footer{flex-shrink:0}
 
   <div class="panel accent-navy" id="ms-mentor-header"></div>
 
+  <div class="panel accent-navy" id="ms-connect">
+    <div class="between" style="margin-bottom:10px">
+      <div>
+        <h3 style="margin:0" data-i18n="conn.title">Chat &amp; Video Sessions</h3>
+        <p class="muted" style="margin:2px 0 0" data-i18n="conn.sub">Message this mentor or book a video call.</p>
+      </div>
+      <div class="row">
+        <button type="button" class="tab-btn active" data-conn-tab="chat" data-i18n="conn.tab.chat">Text Chat</button>
+        <button type="button" class="tab-btn" data-conn-tab="video" data-i18n="conn.tab.video">Video Call</button>
+      </div>
+    </div>
+    <div id="ms-connect-body"></div>
+  </div>
+
+
   <div class="panel accent-red" id="ms-locked-notice" hidden>
     <h3 style="margin-bottom:6px">Courses &amp; Tips Locked</h3>
     <p id="ms-locked-msg" style="margin:0 0 10px"></p>
@@ -725,6 +749,26 @@ footer{flex-shrink:0}
       </form>
       <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
       <ul class="list" id="mt-tasks-list"></ul>
+    </div>
+
+    <!-- Messages & Video Sessions -->
+    <div class="panel accent-navy" id="mt-connect-panel">
+      <h3 data-i18n="mtc.title">Messages &amp; Video Sessions</h3>
+      <div class="cols">
+        <div>
+          <h3 style="font-size:1rem" data-i18n="mtc.students">Student messages</h3>
+          <select id="mtc-student" aria-label="Student"></select>
+          <div class="chat-box" id="mtc-box" style="margin-top:10px" aria-live="polite"></div>
+          <form class="chat-form" id="mtc-form" hidden>
+            <input type="text" id="mtc-input" maxlength="500" autocomplete="off" data-i18n-placeholder="mtc.ph" placeholder="Write a reply…">
+            <button type="submit" class="btn" data-i18n="mtc.reply">Reply</button>
+          </form>
+        </div>
+        <div>
+          <h3 style="font-size:1rem" data-i18n="mtc.sessions">Video sessions</h3>
+          <ul class="list" id="mtc-sessions"></ul>
+        </div>
+      </div>
     </div>
 
     <!-- List of Students -->
@@ -1102,6 +1146,42 @@ footer{flex-shrink:0}
   var I18N = {
     en: {
       "doc.title": "Mesharah – From University to Industry",
+      "conn.title": "Chat & Video Sessions",
+      "conn.sub": "Message this mentor or book a video call.",
+      "conn.tab.chat": "Text Chat",
+      "conn.tab.video": "Video Call",
+      "conn.login": "Log in as a student to chat with this mentor or schedule a video call.",
+      "conn.loginBtn": "Login / Sign Up",
+      "chat.empty": "No messages yet. Say hello!",
+      "chat.ph": "Type a message…",
+      "chat.send": "Send",
+      "chat.you": "You",
+      "chat.auto": "auto-reply",
+      "chat.auto1": "Thanks for your message! I will review it and get back to you shortly.",
+      "chat.auto2": "Great question. Could you share what you have tried so far?",
+      "chat.auto3": "Happy to help. You can also book a video call from the Video Call tab.",
+      "vid.schedule": "Schedule a video call",
+      "vid.when": "Date & time",
+      "vid.dur": "Duration",
+      "vid.min": "min",
+      "vid.note": "What would you like to cover?",
+      "vid.btn": "Schedule session",
+      "vid.instant": "Start instant call",
+      "vid.mine": "Your sessions with this mentor",
+      "vid.none": "No sessions yet.",
+      "vid.join": "Join video call",
+      "vid.cancel": "Cancel",
+      "vid.sched": "Scheduled",
+      "vid.cancelled": "Cancelled",
+      "vid.past": "Pick a time in the future.",
+      "vid.booked": "Video session scheduled!",
+      "vid.hint": "Calls open in Jitsi Meet in a new tab. Both people join the same link.",
+      "mtc.title": "Messages & Video Sessions",
+      "mtc.students": "Student messages",
+      "mtc.none": "No student messages or sessions yet.",
+      "mtc.reply": "Reply",
+      "mtc.ph": "Write a reply…",
+      "mtc.sessions": "Video sessions",
       "brand": "Mesharah",
       "nav.home": "Home",
       "nav.student": "Student Page",
@@ -1268,6 +1348,42 @@ footer{flex-shrink:0}
     },
     ar: {
       "doc.title": "مشرّة – من الجامعة إلى سوق العمل",
+      "conn.title": "الدردشة وجلسات الفيديو",
+      "conn.sub": "راسل هذا المرشد أو احجز مكالمة فيديو.",
+      "conn.tab.chat": "دردشة نصية",
+      "conn.tab.video": "مكالمة فيديو",
+      "conn.login": "سجّل الدخول كطالب لمراسلة هذا المرشد أو جدولة مكالمة فيديو.",
+      "conn.loginBtn": "تسجيل الدخول / إنشاء حساب",
+      "chat.empty": "لا توجد رسائل بعد. ابدأ بالتحية!",
+      "chat.ph": "اكتب رسالة…",
+      "chat.send": "إرسال",
+      "chat.you": "أنت",
+      "chat.auto": "رد آلي",
+      "chat.auto1": "شكراً لرسالتك! سأراجعها وأعود إليك قريباً.",
+      "chat.auto2": "سؤال ممتاز. هل يمكنك مشاركة ما جرّبته حتى الآن؟",
+      "chat.auto3": "يسعدني مساعدتك. يمكنك أيضاً حجز مكالمة فيديو من تبويب مكالمة الفيديو.",
+      "vid.schedule": "جدولة مكالمة فيديو",
+      "vid.when": "التاريخ والوقت",
+      "vid.dur": "المدة",
+      "vid.min": "دقيقة",
+      "vid.note": "ما الذي تودّ مناقشته؟",
+      "vid.btn": "جدولة الجلسة",
+      "vid.instant": "ابدأ مكالمة فورية",
+      "vid.mine": "جلساتك مع هذا المرشد",
+      "vid.none": "لا توجد جلسات بعد.",
+      "vid.join": "انضم إلى المكالمة",
+      "vid.cancel": "إلغاء",
+      "vid.sched": "مجدولة",
+      "vid.cancelled": "ملغاة",
+      "vid.past": "اختر وقتاً في المستقبل.",
+      "vid.booked": "تمت جدولة جلسة الفيديو!",
+      "vid.hint": "تُفتح المكالمات في Jitsi Meet بعلامة تبويب جديدة. ينضم الطرفان عبر الرابط نفسه.",
+      "mtc.title": "الرسائل وجلسات الفيديو",
+      "mtc.students": "رسائل الطلاب",
+      "mtc.none": "لا توجد رسائل أو جلسات من الطلاب بعد.",
+      "mtc.reply": "ردّ",
+      "mtc.ph": "اكتب رداً…",
+      "mtc.sessions": "جلسات الفيديو",
       "brand": "مشرّة",
       "nav.home": "الرئيسية",
       "nav.student": "صفحة الطالب",
@@ -2157,6 +2273,198 @@ footer{flex-shrink:0}
     });
   }
 
+  // ===== Chat & video sessions =====
+  var connectTab = "chat";
+  var mtcStudentId = null;
+  var autoIdx = 0;
+  function ensureComm(){
+    if(!Array.isArray(DB.messages)) DB.messages = [];
+    if(!Array.isArray(DB.sessions)) DB.sessions = [];
+    if(!DB.rooms || typeof DB.rooms !== "object") DB.rooms = {};
+  }
+  function rid(){
+    try{
+      var a = new Uint8Array(6);
+      crypto.getRandomValues(a);
+      return Array.prototype.map.call(a, function(x){ return ("0" + x.toString(16)).slice(-2); }).join("");
+    }catch(e){
+      return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    }
+  }
+  function isDemoMentor(m){ return /^m\d+$/.test(m.id); }
+  function fmtTime(ts){
+    var loc = getLang() === "ar" ? "ar" : "en";
+    try{ return new Date(ts).toLocaleString(loc, {dateStyle:"medium", timeStyle:"short"}); }
+    catch(e){ return new Date(ts).toLocaleString(); }
+  }
+  function roomUrl(room){ return "https://meet.jit.si/" + encodeURIComponent(room); }
+  function threadFor(mentorId, studentId){
+    return DB.messages.filter(function(m){ return m.mentorId === mentorId && m.studentId === studentId; })
+      .sort(function(a,b){ return a.ts - b.ts; });
+  }
+  function bubbleHTML(m, mine, who){
+    return '<div class="msg '+(mine?'me':'them')+'">'+esc(m.text)+'<small>'+esc(who)+' &middot; '+esc(fmtTime(m.ts))+(m.auto?' &middot; '+esc(t("chat.auto")):'')+'</small></div>';
+  }
+  function addMessage(mentorId, studentId, from, text, auto){
+    ensureComm();
+    DB.messages.push({ id:"c_"+Date.now().toString(36)+Math.floor(Math.random()*1000), mentorId:mentorId, studentId:studentId, from:from, text:text, ts:Date.now(), auto:!!auto });
+    if(DB.messages.length > 500) DB.messages = DB.messages.slice(-500);
+    saveDB(DB);
+  }
+  function scheduleAutoReply(mentor, studentId){
+    setTimeout(function(){
+      addMessage(mentor.id, studentId, "mentor", t("chat.auto" + ((autoIdx++ % 3) + 1)), true);
+      var stu = getActiveStudent();
+      if(location.hash === "#mentorship" && DB.selectedMentorId === mentor.id && stu && stu.id === studentId && connectTab === "chat"){
+        renderConnect(mentor, true, stu);
+      }
+    }, 1200);
+  }
+  function sessionItemHTML(s, whoLabel){
+    var live = s.status === "Scheduled";
+    return '<li><div style="flex:1;min-width:170px"><strong>'+esc(fmtTime(s.ts))+'</strong>'
+      + '<div class="muted">'+esc(whoLabel)+' &middot; '+esc(s.duration)+' '+esc(t("vid.min"))+'</div>'
+      + (s.note ? '<div style="font-size:.86rem">'+esc(s.note)+'</div>' : '')
+      + '<div class="tags" style="margin:6px 0 0"><span class="tag'+(live?' ok':'')+'">'+esc(live ? t("vid.sched") : t("vid.cancelled"))+'</span></div></div>'
+      + (live ? '<div class="row"><a class="btn small" href="'+esc(roomUrl(s.room))+'" target="_blank" rel="noopener">'+esc(t("vid.join"))+'</a>'
+        + '<button type="button" class="btn small ghost cancel-session-btn" data-sid="'+esc(s.id)+'">'+esc(t("vid.cancel"))+'</button></div>' : '')
+      + '</li>';
+  }
+  function bindCancel(container, rerender){
+    container.querySelectorAll(".cancel-session-btn").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var s = DB.sessions.filter(function(x){ return x.id === btn.getAttribute("data-sid"); })[0];
+        if(s){ s.status = "Cancelled"; saveDB(DB); }
+        rerender();
+      });
+    });
+  }
+  function renderConnect(mentor, isStudent, st){
+    ensureComm();
+    document.querySelectorAll("[data-conn-tab]").forEach(function(b){
+      var on = b.getAttribute("data-conn-tab") === connectTab;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", String(on));
+    });
+    var host = document.getElementById("ms-connect-body");
+    if(!isStudent){
+      host.innerHTML = '<p class="muted" style="margin-top:0">'+esc(t("conn.login"))+'</p><a class="btn small" href="#login">'+esc(t("conn.loginBtn"))+'</a>';
+      return;
+    }
+    if(connectTab === "chat"){
+      var msgs = threadFor(mentor.id, st.id);
+      host.innerHTML = '<div class="chat-box" id="chat-box" tabindex="0" aria-live="polite">'
+        + (msgs.length
+          ? msgs.map(function(m){ return bubbleHTML(m, m.from === "student", m.from === "student" ? t("chat.you") : mentor.name); }).join("")
+          : '<p class="muted" style="margin:auto">'+esc(t("chat.empty"))+'</p>')
+        + '</div>'
+        + '<form class="chat-form" id="chat-form"><input type="text" id="chat-input" maxlength="500" autocomplete="off" aria-label="'+esc(t("chat.ph"))+'" placeholder="'+esc(t("chat.ph"))+'">'
+        + '<button type="submit" class="btn">'+esc(t("chat.send"))+'</button></form>';
+      var box = document.getElementById("chat-box");
+      box.scrollTop = box.scrollHeight;
+      document.getElementById("chat-form").addEventListener("submit", function(e){
+        e.preventDefault();
+        var text = document.getElementById("chat-input").value.trim();
+        if(!text) return;
+        addMessage(mentor.id, st.id, "student", text, false);
+        if(isDemoMentor(mentor)) scheduleAutoReply(mentor, st.id);
+        renderConnect(mentor, true, st);
+        document.getElementById("chat-input").focus();
+      });
+    } else {
+      var mine = DB.sessions.filter(function(s){ return s.mentorId === mentor.id && s.studentId === st.id; })
+        .sort(function(a,b){ return a.ts - b.ts; });
+      var minVal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      var pair = mentor.id + "|" + st.id;
+      if(!DB.rooms[pair]){ DB.rooms[pair] = "Mesharah-" + rid(); saveDB(DB); }
+      host.innerHTML = '<div class="cols"><div>'
+        + '<h3 style="font-size:1rem">'+esc(t("vid.schedule"))+'</h3>'
+        + '<form id="sched-form">'
+        + '<label for="sched-when">'+esc(t("vid.when"))+'</label><input type="datetime-local" id="sched-when" required min="'+minVal+'">'
+        + '<label for="sched-dur">'+esc(t("vid.dur"))+'</label><select id="sched-dur"><option value="15">15 '+esc(t("vid.min"))+'</option><option value="30">30 '+esc(t("vid.min"))+'</option></select>'
+        + '<label for="sched-note">'+esc(t("vid.note"))+'</label><textarea id="sched-note" rows="2" maxlength="300"></textarea>'
+        + '<p class="row" style="margin-top:12px"><button type="submit" class="btn">'+esc(t("vid.btn"))+'</button>'
+        + '<a class="btn ghost" id="instant-call" href="'+esc(roomUrl(DB.rooms[pair]))+'" target="_blank" rel="noopener">'+esc(t("vid.instant"))+'</a></p>'
+        + '</form></div><div>'
+        + '<h3 style="font-size:1rem">'+esc(t("vid.mine"))+'</h3>'
+        + '<ul class="list" id="sched-list">'
+        + (mine.length ? mine.map(function(s){ return sessionItemHTML(s, mentor.name); }).join("") : '<li><span class="muted">'+esc(t("vid.none"))+'</span></li>')
+        + '</ul></div></div><p class="hint" style="margin-bottom:0">'+esc(t("vid.hint"))+'</p>';
+      document.getElementById("sched-form").addEventListener("submit", function(e){
+        e.preventDefault();
+        var when = new Date(document.getElementById("sched-when").value);
+        if(isNaN(when.getTime()) || when.getTime() < Date.now()){ toast(t("vid.past")); return; }
+        DB.sessions.push({
+          id:"v_"+Date.now().toString(36)+Math.floor(Math.random()*1000),
+          mentorId:mentor.id, studentId:st.id, ts:when.getTime(),
+          duration:Number(document.getElementById("sched-dur").value),
+          note:document.getElementById("sched-note").value.trim(),
+          status:"Scheduled", room:"Mesharah-" + rid()
+        });
+        saveDB(DB);
+        addNotification(st.name + " scheduled a video session with " + mentor.name);
+        toast(t("vid.booked"));
+        renderConnect(mentor, true, st);
+      });
+      bindCancel(document.getElementById("sched-list"), function(){ renderConnect(mentor, true, st); });
+    }
+  }
+  function renderMentorInbox(mt){
+    ensureComm();
+    var box = document.getElementById("mtc-box");
+    var sel = document.getElementById("mtc-student");
+    var form = document.getElementById("mtc-form");
+    var sList = document.getElementById("mtc-sessions");
+    var ids = [];
+    DB.messages.concat(DB.sessions).forEach(function(x){
+      if(x.mentorId === mt.id && ids.indexOf(x.studentId) < 0) ids.push(x.studentId);
+    });
+    var studs = ids.map(function(id){ return DB.students.filter(function(s){ return s.id === id; })[0]; }).filter(Boolean);
+    var mySessions = DB.sessions.filter(function(s){ return s.mentorId === mt.id; }).sort(function(a,b){ return a.ts - b.ts; });
+    sList.innerHTML = mySessions.length
+      ? mySessions.map(function(s){
+          var stu = DB.students.filter(function(x){ return x.id === s.studentId; })[0];
+          return sessionItemHTML(s, stu ? stu.name : "—");
+        }).join("")
+      : '<li><span class="muted">'+esc(t("vid.none"))+'</span></li>';
+    bindCancel(sList, function(){ renderMentorInbox(mt); });
+    if(!studs.length){
+      sel.innerHTML = "";
+      form.hidden = true;
+      box.innerHTML = '<p class="muted" style="margin:auto">'+esc(t("mtc.none"))+'</p>';
+      return;
+    }
+    if(!mtcStudentId || ids.indexOf(mtcStudentId) < 0) mtcStudentId = studs[0].id;
+    sel.innerHTML = studs.map(function(s){
+      return '<option value="'+esc(s.id)+'"'+(s.id === mtcStudentId ? ' selected' : '')+'>'+esc(s.name)+' ('+threadFor(mt.id, s.id).length+')</option>';
+    }).join("");
+    form.hidden = false;
+    var cur = studs.filter(function(s){ return s.id === mtcStudentId; })[0];
+    var thread = threadFor(mt.id, cur.id);
+    box.innerHTML = thread.length
+      ? thread.map(function(m){ return bubbleHTML(m, m.from === "mentor", m.from === "mentor" ? t("chat.you") : cur.name); }).join("")
+      : '<p class="muted" style="margin:auto">'+esc(t("chat.empty"))+'</p>';
+    box.scrollTop = box.scrollHeight;
+  }
+  document.querySelectorAll("[data-conn-tab]").forEach(function(b){
+    b.addEventListener("click", function(){ connectTab = b.getAttribute("data-conn-tab"); renderMentorship(); });
+  });
+  document.getElementById("mtc-student").addEventListener("change", function(){
+    mtcStudentId = this.value;
+    var mt = getActiveMentor();
+    if(mt) renderMentorInbox(mt);
+  });
+  document.getElementById("mtc-form").addEventListener("submit", function(e){
+    e.preventDefault();
+    var mt = getActiveMentor();
+    var inp = document.getElementById("mtc-input");
+    var text = inp.value.trim();
+    if(!mt || !mtcStudentId || !text) return;
+    addMessage(mt.id, mtcStudentId, "mentor", text, false);
+    inp.value = "";
+    renderMentorInbox(mt);
+  });
+
   function renderMentorship(){
     var st = getActiveStudent();
     var chosenIds = getChosenMentorIds(st);
@@ -2211,6 +2519,8 @@ footer{flex-shrink:0}
         renderMentorship();
       });
     }
+
+    renderConnect(mentor, isStudent, st);
 
     var lockedNotice = document.getElementById("ms-locked-notice");
     var ctCols = document.getElementById("ms-courses-tips-cols");
@@ -2689,6 +2999,7 @@ footer{flex-shrink:0}
     });
 
     renderMentorStudentList();
+    renderMentorInbox(mt);
   }
 
   function renderMentorStudentList(){

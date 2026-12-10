@@ -1,4 +1,195 @@
-# Mesharah — Phase 4: Visual System & Bilingual (EN/AR + RTL) Support
+# Mesharah — Complete Documentation (Phases 1–4)
+
+**Branch:** `main` (consolidated from [`phase-1`](../../tree/phase-1), [`phase-2`](../../tree/phase-2), [`phase-3`](../../tree/phase-3), and [`phase-4`](../../tree/phase-4))  
+**Modified File:** [`index.html`](./index.html)
+
+This README combines the documentation from all four development phases of **Mesharah** into a single reference on `main`.
+
+## Phases Overview
+
+| Phase | Branch | Focus |
+| :--- | :--- | :--- |
+| **[Phase 1](#phase-1--auth-role-routing--data-scoping)** | [`phase-1`](../../tree/phase-1) | Strict authentication, role-based navigation and route guards, and mentor workspace scoping |
+| **[Phase 2](#phase-2--core-workflow-integrity--validation)** | [`phase-2`](../../tree/phase-2) | Honest readiness scoring, deliverable validation & pending review queue, CV keyword matching, and multi-mentor access |
+| **[Phase 3](#phase-3--information-architecture--page-redesign)** | [`phase-3`](../../tree/phase-3) | Streamlined homepage, 3-phase Skill Gap roadmap, shared mentor search/filtering, tabbed Student dashboard, and full Mentor profile editor |
+| **[Phase 4](#phase-4--visual-system--bilingual-enar--rtl-support)** | [`phase-4`](../../tree/phase-4) | Color hierarchy & semantic tokens, CSS logical properties for RTL readiness, and live EN/AR language toggle |
+
+---
+
+## Phase 1 — Auth, Role Routing & Data Scoping
+
+**Branch:** `phase-1` (branched from `main` at `691e270`)  
+**Modified File:** [`index.html`](./index.html)
+
+Phase 1 establishes strict authentication, role-based navigation and route guards, and mentor workspace scoping so Guest, Student, and Mentor sessions are cleanly separated.
+
+### Summary of Changes (Phase 1)
+
+| Part | Commit | Focus | Key Changes |
+| :--- | :--- | :--- | :--- |
+| **Part 1.1** | `fea490d` | Strict Login & Sign-Up Validation | Password verification, duplicate/missing account checks, clean login UI, student-only mentor selection |
+| **Part 1.2** | `416f427` | Role-Based Redirects & Guards | Direct post-login routing to `#mentor`, `#student`, or `#input`; route guards in `show()`; mentor-safe `#home` |
+| **Part 1.3** | `7f68b0c` | Role-Aware Top Navigation | `data-roles` filtering in `#main-nav` and `renderHeader()` |
+| **Part 1.4** | `c279bd5` | Scoped Mentor Workspace | Mentor-owned courses/tips/tasks, scoped stats, `#mt-student-scope` filter |
+
+### Detailed Breakdown (Phase 1)
+
+#### Part 1.1 — Strict Login & Sign-Up Validation (`fea490d`)
+* **Login UI Cleanup (`#screen-login`, `renderLoginScreen()`):**
+  * Removed 1-click temp login panels, live login log table, and pre-filled `"1234"` password defaults.
+  * Hid `#auth-name-wrap` during `login` mode and required `#auth-name` only in `signup` mode.
+  * Added an accessible inline alert element (`#auth-error`, `role="alert"`) and `setAuthError()` helper, plus mode-appropriate `autocomplete` (`current-password` / `new-password`).
+* **Auth Validation (`#auth-form` submit handler, `findUserByEmail()`, `completeAuthSession()`):**
+  * **Login mode:** Requires an existing account in the selected role (`DB.students` or `DB.mentors`) and verifies `existing.pass === pass`. Unknown emails no longer auto-create accounts; emails registered under the opposite role display a hint to switch tabs.
+  * **Sign-up mode:** Requires full name, password $\ge 4$ characters, blocks duplicate emails across both students and mentors, and validates required mentor fields (`#signup-title`, `#signup-location`, `#signup-skills`, `#signup-bio`).
+* **Role-Gated Mentor Selection:**
+  * `renderMentorCardHTML()`, `bindMentorCardButtons()`, and `renderMentorship()` now require a logged-in `student` session before choosing a mentor, prompting guests/mentors to sign in as a student.
+
+#### Part 1.2 — Role-Based Landing Redirects & Screen Guards (`416f427`)
+* **Post-Auth Routing (`completeAuthSession()`):**
+  * Removed forced `setHeroView(true)` during login/signup.
+  * Redirects **Mentor** logins/sign-ups directly to `#mentor`, returning **Student** logins to `#student`, and new **Student** sign-ups to `#input`.
+* **Route Guards (`show()`):**
+  * Defaults empty/unknown hashes to `#mentor` for mentors and `#home` for guests/students.
+  * Blocks logged-in mentors from student workflow screens (`input`, `gap`, `mentorship`, `task`, `reward`, `student`) and redirects them to `#mentor`.
+  * Redirects logged-out guests from `task` and `reward` to `#login`.
+* **Mentor-Safe Homepage (`renderHome()`):**
+  * Forces hook view and hides `#toggle-view` and `#home-courses-tips-panel` when a mentor views `#home` so student progress trackers are not shown to mentors.
+
+#### Part 1.3 — Dynamic Role-Aware Top Navigation (`7f68b0c`)
+* Added `data-roles` attributes to all links in `#main-nav` and updated `renderHeader()` to filter navigation items by `DB.session.role`:
+  * **Guest:** `Home`, `Career Plan`, `Mentorship`, `Login / Sign Up`
+  * **Student:** `Home`, `Student Page`, `Career Plan`, `Skill Gap`, `Mentorship`, `Action`, `Reward`, `Switch Account`
+  * **Mentor:** `Mentor Workspace`, `Switch Account`
+
+#### Part 1.4 — Scope Mentor Workspace to Logged-In Mentor (`c279bd5`)
+* **Mentor-Owned Content & Stats (`renderMentorPage()`):**
+  * Filtered `#mt-courses-list`, `#mt-tips-list`, `#mt-tasks-list`, and dashboard counters (`#mt-stat-students`, `#mt-stat-courses`, `#mt-stat-tips`, `#mt-stat-pending`) to items owned by or targeting `mt.id`.
+  * Scoped `.del-course-btn`, `.del-tip-btn`, and `.del-task-btn` handlers to `mentorId === mt.id`, clearing dangling `requiresCourseId` links when a course is deleted.
+* **Student Review Scoping (`renderMentorStudentList()`):**
+  * Added `#mt-student-scope` (`All Students` vs. `My Mentees & Reviews`), prioritized pending submissions assigned to `mt.id`, and labeled assigned students with `✓ Your Mentee`.
+
+### Verification (Phase 1)
+* JavaScript syntax verified via `node --check` on the embedded `<script>` (`exit code 0`) after each part.
+* Verified all auth and mentor workspace DOM element IDs exist with zero missing targets.
+
+---
+
+## Phase 2 — Core Workflow Integrity & Validation
+
+**Branch:** `phase-2` (branched from `phase-1` at `c279bd5`)  
+**Modified File:** [`index.html`](./index.html)
+
+Phase 2 replaces placeholder demo shortcuts with genuine workflow validation across readiness scoring, deliverable reviews, CV skill matching, course prerequisites, and multi-mentor enrollment.
+
+> **Base Branch:** Builds on [`phase-1`](../../tree/phase-1) (strict login/signup validation, role-based routing & guards, dynamic role-aware navigation, and mentor-scoped workspace).
+
+### Summary of Changes (Phase 2)
+
+| Part | Commit | Focus | Key Changes |
+| :--- | :--- | :--- | :--- |
+| **Part 2.1** | `1b25223` | Honest Readiness Scoring | Separated baseline/CV coverage (`coveragePct`) from mentor-verified readiness (`pct`, `verifiedPct`) |
+| **Part 2.2** | `3124754` | Submission Validation & Review Queue | Required deliverable file/note/link, queued `"Pending Review"` submissions, removed 1-click self-verify bypass |
+| **Part 2.3** | `4b54b7b` | Client-Side CV Parsing & Matching | Keyword extraction from `.txt`/`.md` uploads & pasted `#cv-text`, interactive `#input-skill-checks` confirmation |
+| **Part 2.4** | `60a7aec` | Course-Open Tracking & Multi-Mentor Access | Multi-mentor `chosenMentorIds[]`, `openedCourses[]` tracking before course completion, shared `renderCourseListInto()` |
+
+### Detailed Breakdown (Phase 2)
+
+#### Part 2.1 — Honest Readiness Scoring (`1b25223`)
+* **Readiness Calculation (`computeReadiness()`):**
+  * Computes `coveragePct` (baseline + CV + verified skills divided by `required.length`), `verifiedPct` (mentor-verified skills divided by `required.length`), and weighted `pct` (50% credit for unverified covered skills, 100% once mentor-verified).
+* **Screen Readouts (`renderHome()`, `renderGap()`, `renderReward()`, `renderStudentPage()`):**
+  * `#gap` displays exact `coveragePct` alongside mentor-verified count so baseline skills are no longer reported as `0%`.
+  * `#home`, `#reward`, and `#student` display weighted readiness with clear counts of covered vs. verified skills.
+
+#### Part 2.2 — Real Submission Validation & Pending Review Queue (`3124754`)
+* **Deliverable Validation (`#screen-task`, `setTaskError()`, `handleTaskSubmit()`):**
+  * Added `#task-error` (`role="alert"`) and enforced that submissions include either an uploaded file (`#work`), a valid HTTP(S) portfolio link, or at least 15 characters in `#work-note`, while also checking course prerequisites in JS.
+* **Pending Review Workflow (`submitTaskForReview()`, `renderMentorStudentList()`):**
+  * Replaced `completeTaskForStudent()` (which previously auto-verified on submit) with `submitTaskForReview()`, creating submissions with `status: "Pending Review"` and redirecting to `#student`.
+  * Skills are only added to `verifiedSkills` and `completedTasks` when approved by a mentor in `renderMentorStudentList()` (which now displays uploaded `fileName` details and updates `matchedSub.taskId`).
+* **Removed Self-Verify Bypass (`renderMentorship()`):**
+  * Removed the `.ms-complete-task-btn` 1-click completion button and added `⏳ Pending Review` status badges for tasks awaiting mentor feedback.
+
+#### Part 2.3 — Client-Side CV Parsing & Skill Matching (`4b54b7b`)
+* **Keyword Extraction (`SKILL_KEYWORDS`, `extractSkillsFromText()`):**
+  * Added keyword/synonym matching for all `TRACKS` skills across `.txt`/`.md` uploads (via `FileReader`) and the new `#cv-text` summary input on `#screen-input`.
+  * For binary `.pdf`/`.doc`/`.docx` files without plain-text keywords, `#cv-status` prompts users to paste CV text or confirm skills manually rather than faking extraction.
+* **Skill Confirmation & Labeling (`renderInputSkillCheckboxes()`, `populateMajorJobSelects()`, `renderGap()`):**
+  * Added `#input-skill-checks` checkboxes synced to `#major` / `#job` selection so students can review detected skills before generating their roadmap.
+  * `#gap-have-list` distinguishes `CV Matched`, `Baseline`, and `Mentor Verified` skills.
+
+#### Part 2.4 — Course-Open Tracking & Multi-Mentor Access (`60a7aec`)
+* **Multi-Mentor Enrollment (`getChosenMentorIds()`, `isMentorChosen()`, `enrollMentor()`, `leaveMentor()`):**
+  * Replaced the single-mentor `chosenMentorId` lockout with `chosenMentorIds[]` (backward-compatible with `chosenMentorId`) across `createSeedData()`, `renderMentorCardHTML()`, `bindMentorCardButtons()`, `renderHome()`, `renderMentorship()`, `renderStudentPage()`, `renderMentorPage()`, `renderMentorStudentList()`, and `#task-mentor-select`.
+  * Students can view any mentor's recommended courses and tips on `#mentorship` and enroll with multiple mentors simultaneously.
+* **Course-Open Verification (`isCourseOpened()`, `markCourseOpened()`, `toggleCourseDone()`, `renderCourseListInto()`):**
+  * Extracted shared `renderCourseListInto()` used by both `#mentorship` and `#student`.
+  * Tracked `openedCourses[]` when students click `Open Course` / `Take Required Course`, disabling `Mark Completed` / `Mark Course Done to Unlock` until the course link is actually opened.
+
+### Verification (Phase 2)
+* JavaScript syntax verified via `node --check` on the embedded `<script>` (`exit code 0`) after every part.
+* Verified removal of instant self-verification (`completeTaskForStudent`) and 1-mentor lockout strings, plus presence of all new CV, task validation, and course-open DOM elements.
+
+---
+
+## Phase 3 — Information Architecture & Page Redesign
+
+**Branch:** `phase-3` (branched from `phase-2` at `0c63305`)  
+**Modified File:** [`index.html`](./index.html)
+
+Phase 3 declutters the homepage, replaces the flat Skill Gap lists with a 3-phase roadmap, adds shared mentor search and filtering, splits the Student dashboard into focused tabs, and unlocks full Mentor profile editing.
+
+> **Base Branches:** Builds on [`phase-2`](../../tree/phase-2) (honest readiness scoring, deliverable validation & pending review workflow, client-side CV keyword parsing, and multi-mentor access with course-open tracking) and [`phase-1`](../../tree/phase-1) (auth validation, role routing & guards, role-aware nav, and mentor scoping).
+
+### Summary of Changes (Phase 3)
+
+| Part | Commit | Focus | Key Changes |
+| :--- | :--- | :--- | :--- |
+| **Part 3.1** | `6272c6f` | Streamlined Homepage | Removed `.debugbar`, `#toggle-view`, `#view-wire`, and locked `#home-courses-tips-panel`; added 5-step `.how-it-works` strip |
+| **Part 3.2** | `5a803db` | 3-Phase Career Roadmap (`#gap`) | Replaced flat `What you have` / `What you are missing` columns with Foundations, Step-by-Step Milestones, and Target Roles |
+| **Part 3.3** | `ff38d25` | Mentor Search & Filtering | Extracted shared `renderMentorDirectory()` filtering by keyword, major, skill, location, and max review price |
+| **Part 3.4** | `02c73fe` | Tabbed Student Dashboard (`#student`) | Split `#student-dashboard` into `Learning Workspace`, `My Profile & Portfolio`, and `Browse Mentors` tabs |
+| **Part 3.5** | `a4eff88` | Full Mentor Profile Editor (`#mentor`) | Added `#signup-price` on mentor signup and full `#mt-edit-profile-box` editing (name, price, title, location, skills, avatar, bio) |
+
+### Detailed Breakdown (Phase 3)
+
+#### Part 3.1 — Clean Homepage & Guided Onboarding Loop (`6272c6f`)
+* **Removed Demo Clutter (`#screen-home`, `renderHome()`):**
+  * Removed `.debugbar` (`LIVE DEMO`), `#toggle-view`, `#view-wire`, `setHeroView()`, and `#home-courses-tips-panel` from the landing screen.
+* **Added 5-Step Flow (`.how-it-works`, `.strip`):**
+  * Displays the full platform loop (`1. Onboarding` $\rightarrow$ `2. Skill Gap` $\rightarrow$ `3. Mentor & Courses` $\rightarrow$ `4. Mini-Tasks` $\rightarrow$ `5. Verified Profile`) with role-aware hero and onboarding CTAs.
+
+#### Part 3.2 — Structured Career Roadmap on `#gap` (`5a803db`)
+* **3-Phase Roadmap (`#screen-gap`, `renderGap()`):**
+  * **Phase 1 — Foundations You Already Have:** Lists covered skills with `Baseline`, `CV Matched`, or `Mentor Verified` tags.
+  * **Phase 2 — Step-by-Step Skill Gap Roadmap (`#gap-roadmap-steps`):** Renders ordered milestone cards (`Step 1`, `Step 2`, ...) pairing each missing skill with its matching mentor, recommended course, mini-task brief, and direct `Mentor & Course` / `Start Mini-Task` CTAs.
+  * **Phase 3 — Target Jordan & GCC Roles (`#gap-target-roles`):** Shows matching regional roles and verification progress linking to `#reward`.
+
+#### Part 3.3 — Shared Mentor Search & Filtering (`ff38d25`)
+* **Reusable Filter Component (`renderMentorDirectory()`, `filterMentorsList()`, `getMajorSkillsSet()`, `parseMentorPrice()`):**
+  * Mounted above both `#home-mentors-grid` (`#home-mentor-filters`) and `#st-mentors-grid` (`#st-mentor-filters`).
+  * Filters mentors live by keyword, Major, Skill, Location, and Max Review Price (`12` / `15` / `18` / `25 JOD`), with a `Clear` button and live match count.
+
+#### Part 3.4 — Split `#student` into Workspace vs. Profile (`02c73fe`)
+* **Accessible Tabbed Layout (`#student-dashboard`, `setStudentTab()`, `renderStudentPage()`):**
+  * **Learning Workspace (`#st-pane-workspace`):** Missing skills, task submissions & mentor feedback, enrolled courses, and mentor tips.
+  * **My Profile & Portfolio (`#st-pane-profile`):** Stat summary grid, earned verified badges (`#st-profile-badges`), covered skills (`#st-profile-skills`), and applied jobs (`#st-profile-jobs`).
+  * **Browse Mentors (`#st-pane-mentors`):** Filterable mentor directory.
+
+#### Part 3.5 — Full Mentor Profile Editor (`a4eff88`)
+* **Signup Pricing (`#signup-price`):**
+  * Added required `15-Min Review Price` input to `#signup-mentor-fields`.
+* **Profile Editor (`#mt-edit-profile-btn`, `#mt-edit-profile-box`, `AVATAR_PRESETS`):**
+  * Replaced the bio-only editor with a full profile form updating `name`, `price`, `title`, `location`, `skills`, `description`, and `avatar` (preset styles or uploaded image via `FileReader.readAsDataURL`), syncing mentor name updates across `DB.courses` and `DB.tips`.
+
+### Verification (Phase 3)
+* JavaScript syntax verified via `node --check` on the embedded `<script>` (`exit code 0`) after every part.
+* Verified all newly added DOM element IDs across `#screen-home`, `#screen-gap`, `#screen-student`, `#screen-login`, and `#screen-mentor`.
+
+---
+
+## Phase 4 — Visual System & Bilingual (EN/AR + RTL) Support
 
 **Branch:** `phase-4` (branched from `phase-3` at `4324b61`)  
 **Modified File:** [`index.html`](./index.html)
@@ -7,9 +198,7 @@ Phase 4 refines visual hierarchy by reserving red for alerts and prerequisites, 
 
 > **Base Branches:** Builds on [`phase-3`](../../tree/phase-3) (streamlined homepage, 3-phase Skill Gap roadmap, shared mentor filters, tabbed Student dashboard, and full Mentor profile editor), [`phase-2`](../../tree/phase-2), and [`phase-1`](../../tree/phase-1).
 
----
-
-## Summary of Changes
+### Summary of Changes (Phase 4)
 
 | Part | Commit | Focus | Key Changes |
 | :--- | :--- | :--- | :--- |
@@ -17,11 +206,9 @@ Phase 4 refines visual hierarchy by reserving red for alerts and prerequisites, 
 | **Part 4.2** | `d9ec991` | CSS Logical Properties | Replaced `border-left`, `border-right`, `text-align:left`, and `right:` with `border-inline-*`, `text-align:start`, and `inset-inline-end` |
 | **Part 4.3** | `e0802e8` | EN/AR Toggle & RTL Support | Added `#lang-toggle`, `I18N` (`en`/`ar`) + `AR_TERMS` dictionaries, `applyLang()`, and dynamic `dir="rtl"` / `lang="ar"` switching |
 
----
+### Detailed Breakdown (Phase 4)
 
-## Detailed Breakdown
-
-### Part 4.1 — Color Hierarchy & Semantic Token Cleanup (`a19a1ce`)
+#### Part 4.1 — Color Hierarchy & Semantic Token Cleanup (`a19a1ce`)
 * **Updated Design Tokens (`:root`):**
   * Added soft `--surface` (`#F7F9FC`) page background and semantic warning tokens (`--warn:#B45309`, `--warn-bg:#FEF3C7`, `.tag.warn`, `.stat-box.warn`).
   * Changed primary `.btn` to `--royal` (hover `--navy`), `.btn.secondary` to `--navy`, and introduced `.btn.danger` for destructive/red actions.
@@ -31,7 +218,7 @@ Phase 4 refines visual hierarchy by reserving red for alerts and prerequisites, 
   * Moved `Pending Review` / `Missing Skill` states and pending submission alert boxes to `.tag.warn` / `#FFFBEB`.
   * Reserved `.panel.accent-red` and `.tag.red` strictly for guards, validation errors, and locked course prerequisites.
 
-### Part 4.2 — CSS Logical Properties for RTL Readiness (`d9ec991`)
+#### Part 4.2 — CSS Logical Properties for RTL Readiness (`d9ec991`)
 * Converted all directional rules across `<style>` and inline JS card styles to CSS logical equivalents:
   * `border-left` / `border-left-color` $\rightarrow$ `border-inline-start` / `border-inline-start-color`
   * `border-right` $\rightarrow$ `border-inline-end`
@@ -39,7 +226,7 @@ Phase 4 refines visual hierarchy by reserving red for alerts and prerequisites, 
   * `right:0` / `right:20px` $\rightarrow$ `inset-inline-end:0` / `inset-inline-end:20px` (`.notif-pop`, `.toast`)
   * Added Arabic-friendly fallback fonts (`"Noto Sans Arabic", Tahoma`) to `--font`.
 
-### Part 4.3 — EN/AR Language Toggle & Translation Dictionary (`e0802e8`)
+#### Part 4.3 — EN/AR Language Toggle & Translation Dictionary (`e0802e8`)
 * **Header Language Switcher (`#lang-toggle`):**
   * Added an `العربية` / `English` toggle button in `#topbar-auth` persisting `DB.lang` (`"en"` / `"ar"`).
 * **Translation Layer (`I18N`, `AR_TERMS`, `t()`, `trTerm()`, `applyLang()`):**
@@ -47,9 +234,7 @@ Phase 4 refines visual hierarchy by reserving red for alerts and prerequisites, 
   * Translated major, job title, and skill display labels via `trTerm()` while keeping canonical English identifiers in `DB` so switching languages never mutates stored data.
   * `applyLang()` updates `<html lang>` and `<html dir="rtl" | "ltr">`, document title, static markup, and triggers live re-rendering across active views and filter bars.
 
----
-
-## Verification
+### Verification (Phase 4)
 * JavaScript syntax verified via `node --check` on the embedded `<script>` (`exit code 0`) after every part.
 * Verified zero remaining directional CSS properties (`border-left`, `border-right`, `text-align:left`, `right:`) after Part 4.2.
 * Verified all 144 `data-i18n` / `data-i18n-placeholder` keys exist in both `I18N.en` and `I18N.ar` after Part 4.3.

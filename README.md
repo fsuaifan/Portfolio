@@ -13,6 +13,7 @@ This README combines the documentation from all four development phases of **Mes
 | **[Phase 2](#phase-2--core-workflow-integrity--validation)** | [`phase-2`](../../tree/phase-2) | Honest readiness scoring, deliverable validation & pending review queue, CV keyword matching, and multi-mentor access |
 | **[Phase 3](#phase-3--information-architecture--page-redesign)** | [`phase-3`](../../tree/phase-3) | Streamlined homepage, 3-phase Skill Gap roadmap, shared mentor search/filtering, tabbed Student dashboard, and full Mentor profile editor |
 | **[Phase 4](#phase-4--visual-system--bilingual-enar--rtl-support)** | [`phase-4`](../../tree/phase-4) | Color hierarchy & semantic tokens, CSS logical properties for RTL readiness, and live EN/AR language toggle |
+| **[Known Issues](#known-issues--importance-ratings)** | `main` | Audit of current issues across security, persistence, i18n, UX, and repository hygiene (rated 1–5) |
 
 ---
 
@@ -238,3 +239,23 @@ Phase 4 refines visual hierarchy by reserving red for alerts and prerequisites, 
 * JavaScript syntax verified via `node --check` on the embedded `<script>` (`exit code 0`) after every part.
 * Verified zero remaining directional CSS properties (`border-left`, `border-right`, `text-align:left`, `right:`) after Part 4.2.
 * Verified all 144 `data-i18n` / `data-i18n-placeholder` keys exist in both `I18N.en` and `I18N.ar` after Part 4.3.
+
+---
+
+## Known Issues & Importance Ratings
+
+> **Rating Scale (1–5):** `5` = Critical / Highest Importance · `4` = High · `3` = Medium · `2` = Low · `1` = Minor / Informational.
+
+| # | Rating (1–5) | Category | Issue | Location / Scope |
+| :---: | :---: | :--- | :--- | :--- |
+| 1 | **5** | Security & Auth | **Client-side-only authentication & plaintext passwords:** `createSeedData()` and `#auth-form` store plaintext `pass` strings in `DB` / `localStorage`, and login/session checks (`DB.session`) run purely in browser JS, allowing anyone to read credentials or forge `role`/`userId`. | [`index.html`](./index.html) (`createSeedData()`, `#auth-form`, `DB.session`) |
+| 2 | **5** | Architecture & Data | **No backend persistence or cross-device sync:** Users, deliverable submissions, mentor reviews, `DB.messages`, and `DB.sessions` are stored only in a single browser's `localStorage` (`loadDB()`/`saveDB()`). Students and mentors on separate devices cannot interact; demo mentors only use canned `scheduleAutoReply()` responses. | [`index.html`](./index.html) (`loadDB()`, `saveDB()`, `scheduleAutoReply()`) |
+| 3 | **4** | Security & Video | **Unauthenticated Jitsi room links & no booking conflict checks:** `roomUrl()` links to public `https://meet.jit.si/Mesharah-<id>` rooms without passwords or moderator tokens, and `#sched-form` does not check for overlapping mentor sessions before booking. | [`index.html`](./index.html) (`roomUrl()`, `#sched-form`) |
+| 4 | **4** | Data Reliability | **Silent `localStorage` quota failures & uncapped portrait uploads:** `saveDB()` catches and swallows `localStorage.setItem()` exceptions, while `#mt-edit-profile-box` stores uploaded `#mt-avatar-file` images as raw `FileReader.readAsDataURL()` strings without size/dimension limits, risking silent data loss on quota overflow. | [`index.html`](./index.html) (`saveDB()`, `#mt-edit-profile-box`, `#mt-avatar-file`) |
+| 5 | **4** | Privacy & UX | **Shared global notification feed across accounts:** `DB.notifications` and `renderNotifications()` display one shared alert list across guests, students, and mentors, exposing activity alerts from other users after logout or account switching. | [`index.html`](./index.html) (`DB.notifications`, `renderNotifications()`) |
+| 6 | **4** | Localization (i18n) | **Incomplete Arabic (`ar`) translation coverage:** `#mt-edit-profile-box` labels/buttons, `#ms-locked-notice` heading, dynamic renderers (`renderCourseListInto()`, `renderTask()`, `renderReward()`, `renderStudentPage()`, `renderMentorPage()`), and most `toast()`/`failAuth()` messages remain hardcoded in English when Arabic is active. | [`index.html`](./index.html) (`I18N`, `applyLang()`, dynamic renderers) |
+| 7 | **3** | Core Workflow | **No PDF/Word CV parsing or deliverable file storage:** `#screen-input` only reads `.txt`/`.md` via `FileReader.readAsText()` (`.pdf`/`.doc`/`.docx` only match `file.name`), and `handleTaskSubmit()` records only `workFile` (`file.name`) without storing or forwarding file contents for mentor review. | [`index.html`](./index.html) (`#cv`, `handleTaskSubmit()`) |
+| 8 | **3** | Routing & Payments | **Inconsistent route guards & unimplemented review checkout:** `show()` redirects guests away from `#gap`, `#task`, and `#reward` to `#login`, yet leaves guests on `#student` and `#mentor` (showing inline guard panels); `#btn-book-review` ("Book 15-Min Review") also submits without payment or time-slot selection. | [`index.html`](./index.html) (`show()`, `#student-guard`, `#mentor-guard`, `#btn-book-review`) |
+| 9 | **3** | Repo Hygiene | **Stale duplicate HTML snapshot & legacy file in root:** Commit `3272d48` left [`indexa.html`](./indexa.html) (a 3,356-line pre-chat snapshot of `index.html`) alongside [`index.html`](./index.html) (marked executable `100755`), plus [`Portfoloi.html`](./Portfoloi.html) (misspelled filename, unrelated portfolio page). | [`indexa.html`](./indexa.html), [`Portfoloi.html`](./Portfoloi.html), [`index.html`](./index.html) |
+| 10 | **2** | State Management | **Unbounded logs & missing schema migrations:** `DB.loginLog`, `DB.sessions`, `st.tracker`, and `st.submissions` grow without pruning (only `DB.messages` caps at 500 and `DB.notifications` at 12), and `loadDB()` performs no versioned schema migration on older saved state. | [`index.html`](./index.html) (`loadDB()`, `DB.loginLog`, `DB.sessions`) |
+| 11 | **2** | Maintainability & QA | **Monolithic single-file app & no automated tests:** All 3,667 lines of HTML, CSS, seed data, translations, and JS live in one [`index.html`](./index.html) file with no modular build or automated test suite beyond manual `node --check` syntax checks. | [`index.html`](./index.html) |

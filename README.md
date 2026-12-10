@@ -14,6 +14,7 @@ This README combines the documentation from all four development phases of **Mes
 | **[Phase 3](#phase-3--information-architecture--page-redesign)** | [`phase-3`](../../tree/phase-3) | Streamlined homepage, 3-phase Skill Gap roadmap, shared mentor search/filtering, tabbed Student dashboard, and full Mentor profile editor |
 | **[Phase 4](#phase-4--visual-system--bilingual-enar--rtl-support)** | [`phase-4`](../../tree/phase-4) | Color hierarchy & semantic tokens, CSS logical properties for RTL readiness, and live EN/AR language toggle |
 | **[Known Issues](#known-issues--importance-ratings)** | `main` | Audit of current issues across security, persistence, i18n, UX, and repository hygiene (rated 1–5) |
+| **[Old vs. New Comparison](#old-version-vs-new-version-comparison)** | `main` | Feature-by-feature comparison between earlier versions (`691e270` & `indexa.html`) and current `index.html` |
 
 ---
 
@@ -246,16 +247,41 @@ Phase 4 refines visual hierarchy by reserving red for alerts and prerequisites, 
 
 > **Rating Scale (1–5):** `5` = Critical / Highest Importance · `4` = High · `3` = Medium · `2` = Low · `1` = Minor / Informational.
 
-| # | Rating (1–5) | Category | Issue | Location / Scope |
-| :---: | :---: | :--- | :--- | :--- |
-| 1 | **5** | Security & Auth | **Client-side-only authentication & plaintext passwords:** `createSeedData()` and `#auth-form` store plaintext `pass` strings in `DB` / `localStorage`, and login/session checks (`DB.session`) run purely in browser JS, allowing anyone to read credentials or forge `role`/`userId`. | [`index.html`](./index.html) (`createSeedData()`, `#auth-form`, `DB.session`) |
-| 2 | **5** | Architecture & Data | **No backend persistence or cross-device sync:** Users, deliverable submissions, mentor reviews, `DB.messages`, and `DB.sessions` are stored only in a single browser's `localStorage` (`loadDB()`/`saveDB()`). Students and mentors on separate devices cannot interact; demo mentors only use canned `scheduleAutoReply()` responses. | [`index.html`](./index.html) (`loadDB()`, `saveDB()`, `scheduleAutoReply()`) |
-| 3 | **4** | Security & Video | **Unauthenticated Jitsi room links & no booking conflict checks:** `roomUrl()` links to public `https://meet.jit.si/Mesharah-<id>` rooms without passwords or moderator tokens, and `#sched-form` does not check for overlapping mentor sessions before booking. | [`index.html`](./index.html) (`roomUrl()`, `#sched-form`) |
-| 4 | **4** | Data Reliability | **Silent `localStorage` quota failures & uncapped portrait uploads:** `saveDB()` catches and swallows `localStorage.setItem()` exceptions, while `#mt-edit-profile-box` stores uploaded `#mt-avatar-file` images as raw `FileReader.readAsDataURL()` strings without size/dimension limits, risking silent data loss on quota overflow. | [`index.html`](./index.html) (`saveDB()`, `#mt-edit-profile-box`, `#mt-avatar-file`) |
-| 5 | **4** | Privacy & UX | **Shared global notification feed across accounts:** `DB.notifications` and `renderNotifications()` display one shared alert list across guests, students, and mentors, exposing activity alerts from other users after logout or account switching. | [`index.html`](./index.html) (`DB.notifications`, `renderNotifications()`) |
-| 6 | **4** | Localization (i18n) | **Incomplete Arabic (`ar`) translation coverage:** `#mt-edit-profile-box` labels/buttons, `#ms-locked-notice` heading, dynamic renderers (`renderCourseListInto()`, `renderTask()`, `renderReward()`, `renderStudentPage()`, `renderMentorPage()`), and most `toast()`/`failAuth()` messages remain hardcoded in English when Arabic is active. | [`index.html`](./index.html) (`I18N`, `applyLang()`, dynamic renderers) |
-| 7 | **3** | Core Workflow | **No PDF/Word CV parsing or deliverable file storage:** `#screen-input` only reads `.txt`/`.md` via `FileReader.readAsText()` (`.pdf`/`.doc`/`.docx` only match `file.name`), and `handleTaskSubmit()` records only `workFile` (`file.name`) without storing or forwarding file contents for mentor review. | [`index.html`](./index.html) (`#cv`, `handleTaskSubmit()`) |
-| 8 | **3** | Routing & Payments | **Inconsistent route guards & unimplemented review checkout:** `show()` redirects guests away from `#gap`, `#task`, and `#reward` to `#login`, yet leaves guests on `#student` and `#mentor` (showing inline guard panels); `#btn-book-review` ("Book 15-Min Review") also submits without payment or time-slot selection. | [`index.html`](./index.html) (`show()`, `#student-guard`, `#mentor-guard`, `#btn-book-review`) |
-| 9 | **3** | Repo Hygiene | **Stale duplicate HTML snapshot & legacy file in root:** Commit `3272d48` left [`indexa.html`](./indexa.html) (a 3,356-line pre-chat snapshot of `index.html`) alongside [`index.html`](./index.html) (marked executable `100755`), plus [`Portfoloi.html`](./Portfoloi.html) (misspelled filename, unrelated portfolio page). | [`indexa.html`](./indexa.html), [`Portfoloi.html`](./Portfoloi.html), [`index.html`](./index.html) |
-| 10 | **2** | State Management | **Unbounded logs & missing schema migrations:** `DB.loginLog`, `DB.sessions`, `st.tracker`, and `st.submissions` grow without pruning (only `DB.messages` caps at 500 and `DB.notifications` at 12), and `loadDB()` performs no versioned schema migration on older saved state. | [`index.html`](./index.html) (`loadDB()`, `DB.loginLog`, `DB.sessions`) |
-| 11 | **2** | Maintainability & QA | **Monolithic single-file app & no automated tests:** All 3,667 lines of HTML, CSS, seed data, translations, and JS live in one [`index.html`](./index.html) file with no modular build or automated test suite beyond manual `node --check` syntax checks. | [`index.html`](./index.html) |
+| # | Rating (1–5) | Category | Issue |
+| :---: | :---: | :--- | :--- |
+| 1 | **5** | Security & Auth | **Client-side-only authentication & plaintext passwords:** `createSeedData()` and `#auth-form` store plaintext `pass` strings in `DB` / `localStorage`, and login/session checks (`DB.session`) run purely in browser JS, allowing anyone to read credentials or forge `role`/`userId`. |
+| 2 | **5** | Architecture & Data | **No backend persistence or cross-device sync:** Users, deliverable submissions, mentor reviews, `DB.messages`, and `DB.sessions` are stored only in a single browser's `localStorage` (`loadDB()`/`saveDB()`). Students and mentors on separate devices cannot interact; demo mentors only use canned `scheduleAutoReply()` responses. |
+| 3 | **4** | Security & Video | **Unauthenticated Jitsi room links & no booking conflict checks:** `roomUrl()` links to public `https://meet.jit.si/Mesharah-<id>` rooms without passwords or moderator tokens, and `#sched-form` does not check for overlapping mentor sessions before booking. |
+| 4 | **4** | Data Reliability | **Silent `localStorage` quota failures & uncapped portrait uploads:** `saveDB()` catches and swallows `localStorage.setItem()` exceptions, while `#mt-edit-profile-box` stores uploaded `#mt-avatar-file` images as raw `FileReader.readAsDataURL()` strings without size/dimension limits, risking silent data loss on quota overflow. |
+| 5 | **4** | Privacy & UX | **Shared global notification feed across accounts:** `DB.notifications` and `renderNotifications()` display one shared alert list across guests, students, and mentors, exposing activity alerts from other users after logout or account switching. |
+| 6 | **4** | Localization (i18n) | **Incomplete Arabic (`ar`) translation coverage:** `#mt-edit-profile-box` labels/buttons, `#ms-locked-notice` heading, dynamic renderers (`renderCourseListInto()`, `renderTask()`, `renderReward()`, `renderStudentPage()`, `renderMentorPage()`), and most `toast()`/`failAuth()` messages remain hardcoded in English when Arabic is active. |
+| 7 | **3** | Core Workflow | **No PDF/Word CV parsing or deliverable file storage:** `#screen-input` only reads `.txt`/`.md` via `FileReader.readAsText()` (`.pdf`/`.doc`/`.docx` only match `file.name`), and `handleTaskSubmit()` records only `workFile` (`file.name`) without storing or forwarding file contents for mentor review. |
+| 8 | **3** | Routing & Payments | **Inconsistent route guards & unimplemented review checkout:** `show()` redirects guests away from `#gap`, `#task`, and `#reward` to `#login`, yet leaves guests on `#student` and `#mentor` (showing inline guard panels); `#btn-book-review` ("Book 15-Min Review") also submits without payment or time-slot selection. |
+| 9 | **3** | Repo Hygiene | **Stale duplicate HTML snapshot & legacy file in root:** Commit `3272d48` left [`indexa.html`](./indexa.html) (a 3,356-line pre-chat snapshot of `index.html`) alongside [`index.html`](./index.html) (marked executable `100755`), plus [`Portfoloi.html`](./Portfoloi.html) (misspelled filename, unrelated portfolio page). |
+| 10 | **2** | State Management | **Unbounded logs & missing schema migrations:** `DB.loginLog`, `DB.sessions`, `st.tracker`, and `st.submissions` grow without pruning (only `DB.messages` caps at 500 and `DB.notifications` at 12), and `loadDB()` performs no versioned schema migration on older saved state. |
+| 11 | **2** | Maintainability & QA | **Monolithic single-file app & no automated tests:** All 3,667 lines of HTML, CSS, seed data, translations, and JS live in one [`index.html`](./index.html) file with no modular build or automated test suite beyond manual `node --check` syntax checks. |
+
+---
+
+## Old Version vs. New Version Comparison
+
+### 1. Original Prototype (`691e270`) vs. Current `main` ([`index.html`](./index.html))
+
+| Area | Old Version (`691e270` · 2,425 lines) | New Version (`main` · 3,667 lines) |
+| :--- | :--- | :--- |
+| **Authentication & Roles** | 1-click temp logins, pre-filled `"1234"` password, auto-account creation on login, static `#main-nav` | Password validation, duplicate/role checks, role-filtered `#main-nav` (`data-roles`), route guards in `show()`, mentor-scoped workspace |
+| **Homepage & Navigation** | `.debugbar`, `#toggle-view` hero/wireframe switcher, locked courses/tips panel on `#home` | Streamlined `#home` with 5-step `.how-it-works` strip, role-aware CTAs, and live mentor search/filter directory |
+| **Career Plan & Skill Gap** | Flat `What you have` / `What you are missing` lists; dummy CV filename only; 0% baseline gap | Client-side `.txt`/`.md` & `#cv-text` keyword matching (`SKILL_KEYWORDS`), `#input-skill-checks`, 3-phase `#gap` roadmap, weighted `computeReadiness()` |
+| **Mentorship & Verification** | Single-mentor lockout (`chosenMentorId`), 1-click self-verify bypass (`completeTaskForStudent()`), no course-open check | Multi-mentor `chosenMentorIds[]`, `openedCourses[]` check before completion, deliverable validation + `"Pending Review"` mentor queue |
+| **Student & Mentor Dashboards** | Single combined Student page; bio-only mentor editor | Tabbed Student dashboard (`Learning Workspace`, `My Profile & Portfolio`, `Browse Mentors`); full Mentor profile editor + `#signup-price` |
+| **Visual System & i18n** | Red used across primary buttons/bars; physical CSS (`border-left`, `right`); English-only UI | `--royal`/`--navy` primary hierarchy & `--warn` tokens; CSS logical properties; `#lang-toggle` with EN/AR `I18N` + `AR_TERMS` & `dir="rtl"` |
+| **Communication** | No chat or video call capability | Integrated student-mentor text chat and Jitsi Meet video session scheduling |
+
+### 2. Pre-Chat Snapshot ([`indexa.html`](./indexa.html)) vs. Latest Version ([`index.html`](./index.html))
+
+| Area | Old Snapshot (`indexa.html` · 3,356 lines) | Latest Version (`index.html` · 3,667 lines) |
+| :--- | :--- | :--- |
+| **Mentorship Screen (`#mentorship`)** | Displays mentor header, courses, tips, and mini-tasks only | Adds `#ms-connect` panel with `Text Chat` and `Video Call` tabs (`renderConnect()`) |
+| **Mentor Workspace (`#mentor`)** | Manages courses, tips, mini-tasks, and student review queue only | Adds `#mt-connect-panel` inbox for replying to student threads and viewing/cancelling video sessions (`renderMentorInbox()`) |
+| **Messaging & Video Calls** | None | Adds `DB.messages`, `DB.sessions`, `DB.rooms`, demo `scheduleAutoReply()`, and `https://meet.jit.si/Mesharah-<id>` booking/instant links |
+| **Styling & Localization** | No chat/video styles; 144 `I18N` keys per language | Adds `.chat-box`, `.msg`, `.chat-form`, `datetime-local` CSS (+9 lines) and 36 new `conn.*` / `chat.*` / `vid.*` / `mtc.*` keys in both `en` and `ar` |
